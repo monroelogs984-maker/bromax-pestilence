@@ -163,12 +163,84 @@ def hallowed_quarrel():
 
 
 def batch1():
-    return [save('hallowed_steel', hallowed_steel()), save('blightmass', blightmass()),
-            handheld('hallowed_falchion', hallowed_falchion()), handheld('hallowed_morning_star', hallowed_morning_star()),
-            handheld('hallowed_bill', hallowed_bill()), save('hallowed_quarrel', hallowed_quarrel())]
+    # The Hallowed arms moved to 32x (tools/icons32.py); only the materials stay here.
+    return [save('hallowed_steel', hallowed_steel()), save('blightmass', blightmass())]
 
 
-BATCHES = [batch1]
+def votive(wax, wax_l, wax_d, deco=None):
+    rows = [
+        '................', '.......fF.......', '......fYFf......', '......fYYf......', '.......fF.......',
+        '.......kk.......', '.....oWWWWo.....', '.....oWLWWDo....', '.....oWLWWDo....', '.....oWLWWDo....',
+        '.....oWLWWDo....', '.....oWWWWDo....', '...ooBBBBBBBoo..', '..oBbbbbbbbbbBo.', '...oooooooooo...', '................']
+    img = keyed(rows, {'W': wax, 'L': wax_l, 'D': wax_d, 'f': '#e07a1c', 'F': '#f8b840', 'Y': '#fff0a0', 'k': '#2a2622',
+                       'B': '#8a8478', 'b': '#5a5650'})
+    for x, y, c in deco or ():
+        img[y][x] = hexc(c)
+    return img
+
+
+def form_remains():
+    return keyed([
+        '................', '................', '................', '......oooo......', '....ooAaAaoo....',
+        '...oAaaGaaAao...', '..oAaGgaaAaaao..', '..oaaaaRRaaGao..', '.oAaRRRRrRaaao..', '.oaaRrRRRRgGAao.',
+        '.oAaaaRRrRaaaao.', '..oaGaaaaaaGao..', '..ooaaAaaaaoo...', '....oooooooo....', '................', '................'],
+        {'A': '#5a5450', 'a': '#3e3a36', 'R': '#6e6250', 'r': '#4e4436', 'G': '#6e8a3a', 'g': '#9ab858'}, outline_colour='#1a1816')
+
+
+def tainted_fish():
+    return keyed([
+        '................', '................', '................', '..........oo....', '.....ooooooGo...',
+        '...ooSSSSSSoGo..', '..oSsSSSGSSoGGo.', '.oEsSSgSSSSSoGo.', '.oSSSSSSSgSSoGo.', '..oMMSSgSSSoGGo.',
+        '...ooMMMMMMoGo..', '.....oooooooo...', '................', '................', '................', '................'],
+        {'S': '#8a9070', 's': '#a8ae8c', 'M': '#626848', 'G': '#5a6440', 'g': '#5e7a2e', 'E': '#d4d94a'}, outline_colour='#1e2216')
+
+
+def tainted_rations():
+    return keyed([
+        '................', '................', '................', '................', '....oooooooo....',
+        '...oBBBbBBBBo...', '..oBbBBBgBBBBo..', '..oBBBgggBbBBo..', '..oBBBBgBBBBBo..', '..ocBBBBBBBBco..',
+        '..occcccccccco..', '...occcccccco...', '....oooooooo....', '................', '................', '................'],
+        {'B': '#a8905a', 'b': '#c4ac74', 'g': '#6e8a3a', 'c': '#7a6440'})
+
+
+def hallowed_water():
+    return keyed([
+        '................', '......oooo......', '......oKKo......', '.......oo.......', '......oGGo......',
+        '.....oAWWAo.....', '....oAWHWWAo....', '...oAWHWWWWAo...', '...oAWWWWWWAo...', '...oAWWWWWWAo...',
+        '...oAAWWWWAAo...', '....oAAAAAAo....', '.....oooooo.....', '................', '................', '................'],
+        {'K': '#8a6a43', 'G': '#e8c060', 'A': '#a8c8d4', 'W': '#d8ecf0', 'H': '#ffffff'}, outline_colour='#24323a')
+
+
+def vinegar_bandage():
+    return keyed([
+        '................', '................', '................', '.....oooooo.....', '....oWWWWWWo....',
+        '...oWHWWWWWLo...', '...oWWwwwwWLo...', '...oWwoooowLo...', '...oWwo..owLo...', '...oWwoooowLo...',
+        '...oWWwwwwWLLo..', '....oLLLLLLoLLLo', '.....oooooo.oooo', '................', '................', '................'],
+        {'W': '#e8e0c8', 'H': '#fffaee', 'L': '#c4b898', 'w': '#b8a87a'})
+
+
+def batch2():
+    made = []
+    made.append(save('tallow_votive', votive('#e8dcb8', '#fff6dc', '#c4b48c')))
+    made.append(save('herbal_votive', votive('#a8b480', '#c8d4a0', '#7a8a58', [(8, 8, '#4a6a3a'), (7, 10, '#4a6a3a')])))
+    made.append(save('hallowed_votive', votive('#f4f0e4', '#ffffff', '#d0c8b4', [(7, 8, '#c09a48'), (7, 9, '#e8c060'), (8, 9, '#e8c060'), (7, 10, '#c09a48')])))
+    made.append(save('form_remains', form_remains()))
+    made.append(save('tainted_fish', tainted_fish()))
+    made.append(save('tainted_rations', tainted_rations()))
+    made.append(save('hallowed_water', hallowed_water()))
+    made.append(save('vinegar_bandage', vinegar_bandage()))
+    # the Marked effect: a carrion crow in flight
+    rows = ['..................', '..................', '..................', '..................',
+            '..oo..........oo..', '.oWWoo......ooWWo.', '..oWWWoo..ooWWWo..', '...oWWWWooWWWWo...',
+            '....oWWWBBWWWo....', '.....ooBEBBoo.....', '.......oBBo.......', '.......oTTo.......',
+            '........oo........', '..................', '..................', '..................', '..................', '..................']
+    img = grid(rows, {'o': '#0e0c10', 'W': '#3a3644', 'B': '#2a2632', 'E': '#c8a040', 'T': '#4a4652'}, size=18)
+    write_png(os.path.join(ASSETS, 'textures', 'mob_effect', 'marked.png'), img)
+    made.append('textures/mob_effect/marked.png')
+    return made
+
+
+BATCHES = [batch1, batch2]
 
 if __name__ == '__main__':
     made = []

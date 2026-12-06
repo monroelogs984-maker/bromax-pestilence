@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bromaxpestilence:block/votive_shrine"
+    },
+    "lit=true": {
+      "model": "bromaxpestilence:block/votive_shrine_lit"
+    }
+  }
+}
