@@ -508,6 +508,7 @@ public final class ModRegistry {
                 PLAGUE_BEARER, GRAVEDIGGER, FLAGELLANT, CENSER_MONK, RATCATCHER, MOURNER, BONE_COLLECTOR, MIASMA_WRAITH)) {
             registerAfflicted(event, type.get());
         }
+        RosterRegistry.spawnPlacements(event);
     }
 
     private static <T extends AfflictedMob> void registerAfflicted(RegisterSpawnPlacementsEvent event, EntityType<T> type) {

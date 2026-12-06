@@ -69,3 +69,9 @@ textures/item/gravediggers_spade.png
 textures/item/rat_tail_bracelet.png
 textures/item/physicians_monocle.png
 textures/mob_effect/blackblight.png
+textures/item/hallowed_steel.png
+textures/item/blightmass.png
+textures/item/hallowed_falchion.png
+textures/item/hallowed_morning_star.png
+textures/item/hallowed_bill.png
+textures/item/hallowed_quarrel.png

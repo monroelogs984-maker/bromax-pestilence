@@ -1,0 +1,111 @@
+{
+  "format_version": "1.8.0",
+  "geckolib_format_version": 2,
+  "animations": {
+    "misc.idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "skull": {
+          "rotation": [
+            "0 + math.sin(query.anim_time * 90 + 0) * 3",
+            "math.sin(query.anim_time * 40 + 0) * 5",
+            "math.sin(query.anim_time * 400 + 0) * 1.5"
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 90 + 0) * 8",
+            0
+          ]
+        }
+      }
+    },
+    "move.walk": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "right_hind_leg": {
+          "rotation": [
+            "math.sin(query.anim_time * 600.0 + 0) * 20.900000000000002",
+            0,
+            0
+          ]
+        },
+        "left_front_leg": {
+          "rotation": [
+            "math.sin(query.anim_time * 600.0 + 0) * 38",
+            0,
+            0
+          ]
+        },
+        "left_hind_leg": {
+          "rotation": [
+            "math.sin(query.anim_time * 600.0 + 180) * 38",
+            0,
+            0
+          ]
+        },
+        "right_front_leg": {
+          "rotation": [
+            "math.sin(query.anim_time * 600.0 + 180) * 38",
+            0,
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.sin(query.anim_time * 600.0 + 0) * 0.4)",
+            0
+          ]
+        },
+        "skull": {
+          "rotation": [
+            "0 + math.sin(query.anim_time * 1200.0 + 0) * 4",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            "math.sin(query.anim_time * 600 + 0) * 6",
+            "math.sin(query.anim_time * 600 + 0) * 10",
+            0
+          ]
+        }
+      }
+    },
+    "attack.bite": {
+      "loop": false,
+      "animation_length": 0.4,
+      "bones": {
+        "skull": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              -20,
+              0,
+              0
+            ],
+            "0.25": [
+              18,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

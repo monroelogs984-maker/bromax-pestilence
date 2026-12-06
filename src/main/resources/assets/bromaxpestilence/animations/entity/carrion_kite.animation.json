@@ -1,0 +1,139 @@
+{
+  "format_version": "1.8.0",
+  "geckolib_format_version": 2,
+  "animations": {
+    "move.fly": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "wing_left": {
+          "rotation": [
+            0,
+            0,
+            "-8 + math.sin(query.anim_time * 360 + 0) * 22"
+          ]
+        },
+        "wing_left_tip": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 360 + -40) * 12"
+          ]
+        },
+        "wing_right": {
+          "rotation": [
+            0,
+            0,
+            "8 - math.sin(query.anim_time * 360 + 0) * 22"
+          ]
+        },
+        "wing_right_tip": {
+          "rotation": [
+            0,
+            0,
+            "-1 * math.sin(query.anim_time * 360 + -40) * 12"
+          ]
+        },
+        "leg_left": {
+          "rotation": [
+            70,
+            0,
+            0
+          ]
+        },
+        "leg_right": {
+          "rotation": [
+            70,
+            0,
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time * 360 + 0) * 0.6",
+            0
+          ]
+        }
+      }
+    },
+    "misc.special": {
+      "loop": false,
+      "animation_length": 1.0,
+      "bones": {
+        "skull": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -35,
+              0,
+              0
+            ],
+            "0.8": [
+              -35,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "wing_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0,
+              30
+            ],
+            "0.8": [
+              0,
+              0,
+              30
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "wing_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0,
+              -30
+            ],
+            "0.8": [
+              0,
+              0,
+              -30
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

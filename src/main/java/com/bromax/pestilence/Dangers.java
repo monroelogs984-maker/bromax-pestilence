@@ -244,6 +244,13 @@ public final class Dangers {
             event.setAmount(event.getAmount() * 1.35f);
             target.igniteForSeconds(3);
         }
+        // An Afflicted llama's spit: it stings, sours the stomach, and may carry the sickness.
+        if (source.getDirectEntity() != null && source.getDirectEntity().getPersistentData().getBoolean(com.bromax.pestilence.entity.afflicted.AfflictedLlama.SPIT_TAG)) {
+            event.setAmount(Math.max(event.getAmount(), 3f));
+            target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.HUNGER, 200, 0));
+            Plague.tryContactInfect(target, PestConfig.AFFLICTED_BITE_CHANCE.get(), Disease.SEPTICEMIC);
+        }
         if (source.getEntity() instanceof Player player && source.getDirectEntity() == player) {
             ItemStack weapon = player.getMainHandItem();
             if (weapon.getItem() instanceof HallowedWeaponItem hw && isPlague(target)) {

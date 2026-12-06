@@ -54,7 +54,11 @@ public abstract class AfflictedMob extends Monster implements GeoEntity, com.bro
     @Nullable
     public static EntityType<? extends AfflictedMob> formOf(@Nullable EntityType<?> type) {
         if (forms == null) {
-            forms = Map.of(
+            forms = Map.ofEntries(java.util.Map.entry(EntityType.FOX, com.bromax.pestilence.RosterRegistry.AFFLICTED_FOX.get()),
+                    java.util.Map.entry(EntityType.GOAT, com.bromax.pestilence.RosterRegistry.AFFLICTED_GOAT.get()),
+                    java.util.Map.entry(EntityType.LLAMA, com.bromax.pestilence.RosterRegistry.AFFLICTED_LLAMA.get()),
+                    java.util.Map.entry(EntityType.TRADER_LLAMA, com.bromax.pestilence.RosterRegistry.AFFLICTED_LLAMA.get()));
+            java.util.Map<EntityType<?>, EntityType<? extends AfflictedMob>> base = Map.of(
                     EntityType.COW, ModRegistry.AFFLICTED_COW.get(),
                     EntityType.MOOSHROOM, ModRegistry.AFFLICTED_COW.get(),
                     EntityType.PIG, ModRegistry.AFFLICTED_PIG.get(),
@@ -65,6 +69,9 @@ public abstract class AfflictedMob extends Monster implements GeoEntity, com.bro
                     EntityType.MULE, ModRegistry.AFFLICTED_HORSE.get(),
                     EntityType.WOLF, ModRegistry.AFFLICTED_WOLF.get(),
                     EntityType.VILLAGER, ModRegistry.AFFLICTED_VILLAGER.get());
+            java.util.Map<EntityType<?>, EntityType<? extends AfflictedMob>> all = new java.util.HashMap<>(base);
+            all.putAll(forms);
+            forms = all;
         }
         return type == null ? null : forms.get(type);
     }
@@ -270,6 +277,15 @@ public abstract class AfflictedMob extends Monster implements GeoEntity, com.bro
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(DefaultAnimations.genericWalkIdleController(this));
         controllers.add(DefaultAnimations.genericAttackAnimation(this, DefaultAnimations.ATTACK_BITE));
+        controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "special", 0,
+                state -> software.bernie.geckolib.animation.PlayState.STOP).triggerableAnim("special", SPECIAL));
+    }
+
+    private static final software.bernie.geckolib.animation.RawAnimation SPECIAL = software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("misc.special");
+
+    /** Plays the model's "misc.special" animation on every client: a mob's warning before a special move. */
+    protected void telegraph() {
+        triggerAnim("special", "special");
     }
 
     @Override

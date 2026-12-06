@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Hand-painted icons for the 0.11 gear and goodies (vanilla style: tinted outline, light from the
+top-left). Uses remaster.py's painters; everything written is appended to tools/handmade.txt.
+
+    python3 tools/gear_icons.py
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from gen_assets import ASSETS, write_json  # noqa: E402
+from remaster import ITEMS, HANDMADE, canvas, put, diag, outline, grid, write_png, hexc  # noqa: E402
+
+# shared ramps
+STEEL = {'H': '#f0f4f6', 'L': '#c8d0d6', 'M': '#9aa4ac', 'D': '#6e7880'}
+GOLD = {'g': '#e8c060', 'G': '#b08830', 'y': '#fff0a8'}
+WOOD = {'w': '#8a6440', 'W': '#5e4228'}
+BARK = '#4a3c2a'
+MOSS = {'M': '#5e6e38', 'm': '#45522a', 'L': '#8aa050', 'h': '#b8d070'}
+OUT = '#2a2622'
+OUT_GREEN = '#1e2216'
+
+
+def save(name, img, model=None):
+    write_png(os.path.join(ITEMS, f'{name}.png'), img)
+    write_json(os.path.join(ASSETS, 'models', 'item', f'{name}.json'), model or {
+        'parent': 'minecraft:item/generated', 'textures': {'layer0': f'bromaxpestilence:item/{name}'}})
+    return f'textures/item/{name}.png'
+
+
+def handheld(name, img):
+    return save(name, img, {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'bromaxpestilence:item/{name}'}})
+
+
+def keyed(rows, *keys, outline_colour=OUT):
+    key = {'o': outline_colour}
+    for k in keys:
+        key.update(k)
+    return grid(rows, key)
+
+
+# ---------------------------------------------------------------------------------------------
+# Batch 1: materials and the Hallowed arms
+# ---------------------------------------------------------------------------------------------
+
+def hallowed_steel():
+    return keyed([
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+        '...oooooooooo...',
+        '..oHHHHHHHHHLo..',
+        '..oHLLLLgLLLMo..',
+        '..oLLLLgygLLMo..',
+        '..oLLLLLgLLLMo..',
+        '..oMMMMMMMMMDo..',
+        '..oDDDDDDDDDDo..',
+        '...oooooooooo...',
+        '................',
+        '................',
+        '................'], STEEL, GOLD)
+
+
+def blightmass():
+    return keyed([
+        '................',
+        '................',
+        '................',
+        '.......ooo......',
+        '.....ooMLMoo....',
+        '....oMLhLMmMo...',
+        '...oMLLMMmMbo...',
+        '..oMLMMmMbbMmo..',
+        '..oMMmMMbbMmMo..',
+        '..obbMMmMMMhmo..',
+        '..oMbbMMmMLMbo..',
+        '...omMhMMmMbbo..',
+        '...oobbMmbbmo...',
+        '.....oooooooo...',
+        '................',
+        '................'], MOSS, {'b': BARK}, outline_colour=OUT_GREEN)
+
+
+def hallowed_falchion():
+    img = canvas()
+    s = {k: v for k, v in STEEL.items()}
+
+    def blade(t, o):
+        low = -2 if t < 5 else -3                  # broadens toward the clipped point
+        if t >= 10:
+            low = -3 + (t - 9)
+        if o < low or o > 1:
+            return None
+        if t == 0 and o == -1:
+            return GOLD['g']                       # a gold cross stamped by the guard
+        if o == low:
+            return s['H']
+        if o == 1:
+            return s['D']
+        return s['L'] if o < 0 else s['M']
+    diag(img, -2, 13, range(-4, 2), blade)
+    diag(img, -4, -3, range(-3, 4), lambda t, o: GOLD['g'] if o < 1 else GOLD['G'])
+    diag(img, -9, -5, range(-1, 2), lambda t, o: '#7a5432' if o < 0 else '#5a3d22' if o == 0 else '#3e2a18')
+    diag(img, -11, -10, range(-1, 2), lambda t, o: GOLD['y'] if o < 0 else GOLD['G'])
+    outline(img, OUT)
+    return img
+
+
+def hallowed_morning_star():
+    img = canvas()
+    # haft, bottom-left to the head
+    diag(img, -13, 2, range(-1, 1), lambda t, o: WOOD['w'] if o < 0 else WOOD['W'])
+    diag(img, -1, 0, range(-1, 2), lambda t, o: GOLD['g'] if o < 1 else GOLD['G'])       # collar
+    cx, cy, r = 10.5, 4.5, 3.1
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if d <= r:
+                lit = (x - cx) + (y - cy)
+                c = STEEL['H'] if lit < -2.2 else STEEL['L'] if lit < 0 else STEEL['M'] if lit < 2 else STEEL['D']
+                put(img, x, y, c)
+    for x, y in ((10, 0), (11, 0), (15, 4), (15, 5), (6, 4), (6, 5), (10, 9), (11, 9), (7, 1), (14, 1), (14, 8)):
+        put(img, x, y, STEEL['M'] if (x + y) % 2 else STEEL['L'])                           # spikes
+    for x in (9, 10, 11, 12):
+        put(img, x, 4, GOLD['g'] if x < 11 else GOLD['G'])                                   # a gold band
+    outline(img, OUT)
+    return img
+
+
+def hallowed_bill():
+    img = canvas()
+    diag(img, -14, 3, range(-1, 1), lambda t, o: WOOD['w'] if o < 0 else WOOD['W'])        # long haft
+    rows = [
+        '...........HL...',
+        '..........HLLM..',
+        '.........HLLMMD.',
+        '.......HHLLMD...',
+        '......LLLLMMD...',
+        '.......MMgMD....',
+        '......gGMMD.....',
+        '.....LM..D......',
+        '....HD..........']
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != '.':
+                put(img, x, y + 1, {**STEEL, **GOLD}[c])
+    outline(img, OUT)
+    return img
+
+
+def hallowed_quarrel():
+    img = canvas()
+    diag(img, -9, 6, range(0, 1), lambda t, o: '#8a6440')                                    # shaft
+    diag(img, 7, 10, range(-1, 2), lambda t, o: STEEL['H'] if o < 0 else STEEL['L'] if o == 0 else STEEL['M'])
+    diag(img, 11, 12, range(0, 1), lambda t, o: STEEL['L'])                                  # point
+    diag(img, 5, 6, range(-1, 2), lambda t, o: GOLD['g'] if o < 1 else GOLD['G'])           # gold binding
+    diag(img, -12, -8, range(-2, 3), lambda t, o: '#f4f0e4' if o < 0 else '#d8d0bc' if o < 2 else None)   # white fletching
+    outline(img, OUT)
+    return img
+
+
+def batch1():
+    return [save('hallowed_steel', hallowed_steel()), save('blightmass', blightmass()),
+            handheld('hallowed_falchion', hallowed_falchion()), handheld('hallowed_morning_star', hallowed_morning_star()),
+            handheld('hallowed_bill', hallowed_bill()), save('hallowed_quarrel', hallowed_quarrel())]
+
+
+BATCHES = [batch1]
+
+if __name__ == '__main__':
+    made = []
+    for b in BATCHES:
+        made += b()
+    existing = open(HANDMADE).read().splitlines()
+    with open(HANDMADE, 'a') as f:
+        for m in made:
+            if m not in existing:
+                f.write(m + '\n')
+    print('painted:', len(made))

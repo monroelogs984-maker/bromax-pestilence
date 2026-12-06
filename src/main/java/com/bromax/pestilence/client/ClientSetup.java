@@ -59,6 +59,15 @@ public final class ClientSetup {
         geo(event, ModRegistry.PALE_RIDER.get(), "pale_rider", 1.1f);
         geo(event, ModRegistry.BLACK_BLOOM.get(), "black_bloom", 1.8f);
         event.registerEntityRenderer(com.bromax.pestilence.DangerRegistry.DEATH_KNELL.get(), PlagueRenderers.Knell::new);
+        geo(event, com.bromax.pestilence.RosterRegistry.AFFLICTED_FOX.get(), "afflicted_fox", 1f);
+        geo(event, com.bromax.pestilence.RosterRegistry.AFFLICTED_GOAT.get(), "afflicted_goat", 1f);
+        geo(event, com.bromax.pestilence.RosterRegistry.AFFLICTED_LLAMA.get(), "afflicted_llama", 1f);
+        geo(event, com.bromax.pestilence.RosterRegistry.HERALD_CAPTAIN.get(), "herald_captain", 0.9375f);
+        geo(event, com.bromax.pestilence.RosterRegistry.PENITENT.get(), "penitent", 0.9375f);
+        geo(event, com.bromax.pestilence.RosterRegistry.PLAGUE_ALCHEMIST.get(), "plague_alchemist", 0.9375f);
+        geo(event, com.bromax.pestilence.RosterRegistry.BODY_SNATCHER.get(), "body_snatcher", 0.9375f);
+        geo(event, com.bromax.pestilence.RosterRegistry.BLOATED_CARP.get(), "bloated_carp", 1f);
+        geo(event, com.bromax.pestilence.RosterRegistry.CARRION_KITE.get(), "carrion_kite", 1f);
         event.registerEntityRenderer(ModRegistry.MIASMA_WRAITH.get(), PlagueRenderers.Wraith::new);
         event.registerEntityRenderer(ModRegistry.MIASMA_CLOT.get(), PlagueRenderers.Clot::new);
         event.registerEntityRenderer(ModRegistry.GNAWING_MASS.get(), ctx -> new PlagueRenderers.Form<>(ctx, "gnawing_mass", 1f));
