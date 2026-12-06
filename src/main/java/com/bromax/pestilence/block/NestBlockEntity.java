@@ -69,6 +69,12 @@ public class NestBlockEntity extends BlockEntity {
             if (stage >= 3) nest.zoneDays++;
         }
         if (nest.timer % 200 == 0) Tracker.setZone(server, pos, zoneRadius(server.getBlockState(pos).getValue(NestBlock.STAGE), nest.zoneDays));
+        if (nest.timer % 100 == 50 && com.bromax.pestilence.DangerConfig.ZONES.get()) {
+            int radius = zoneRadius(server.getBlockState(pos).getValue(NestBlock.STAGE), nest.zoneDays);
+            if (radius > 0 && server.getNearestPlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, radius + 96, false) != null) {
+                com.bromax.pestilence.world.ZoneDecay.tick(server, new Tracker.Zone(pos, radius), nest.timer);
+            }
+        }
         nest.setChanged();
 
         if (server.getNearestPlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 48, false) == null) return;

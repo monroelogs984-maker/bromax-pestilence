@@ -1,0 +1,15 @@
+size 16 16
+gradramp mould 9 #161c12 #263020 #3a4630 #56643e #788a52
+layer base
+import /tmp/claude-1000/s/944969176108/scratchpad/van/moss_block.png
+remap mould
+jitter mould 0.12 7
+layer spots
+px 3 4 #a8a07a
+px 4 4 #c8c09a
+px 11 2 #a8a07a
+px 12 9 #c8c09a
+px 12 10 #a8a07a
+px 6 12 #a8a07a
+px 2 14 #c8c09a
+px 9 6 #8a845e

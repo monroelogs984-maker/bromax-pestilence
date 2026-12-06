@@ -448,6 +448,7 @@ public final class ModRegistry {
         RECIPE_SERIALIZERS.register(bus);
         bus.addListener(ModRegistry::onAttributes);
         bus.addListener(ModRegistry::onSpawnPlacements);
+        bus.addListener(com.bromax.pestilence.world.ZoneFog::register);
     }
 
     private static void onAttributes(EntityAttributeCreationEvent event) {

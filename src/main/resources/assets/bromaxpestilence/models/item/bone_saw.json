@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "bromaxpestilence:item/plague_weapon",
   "textures": {
     "layer0": "bromaxpestilence:item/bone_saw"
   }

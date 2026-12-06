@@ -47,6 +47,35 @@ public final class DangerRegistry {
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.5f).sound(SoundType.STONE).noOcclusion()
                     .lightLevel(state -> state.getValue(VotiveShrineBlock.LIT) ? 12 : 0)));
 
+    // What a Plague Zone does to a place (see world/ZoneDecay).
+    public static final DeferredBlock<com.bromax.pestilence.block.ZoneGrowthBlock> PLAGUE_MOULD = BLOCKS.register("plague_mould",
+            () -> new com.bromax.pestilence.block.ZoneGrowthBlock(com.bromax.pestilence.block.ZoneGrowthBlock.Kind.MOULD,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.1f).sound(SoundType.MOSS_CARPET).ignitedByLava()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final DeferredBlock<com.bromax.pestilence.block.ZoneGrowthBlock> PLAGUE_ASH = BLOCKS.register("plague_ash",
+            () -> new com.bromax.pestilence.block.ZoneGrowthBlock(com.bromax.pestilence.block.ZoneGrowthBlock.Kind.ASH,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.1f).sound(SoundType.SAND)
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final DeferredBlock<com.bromax.pestilence.block.PlagueScumBlock> PLAGUE_SCUM = BLOCKS.register("plague_scum",
+            () -> new com.bromax.pestilence.block.PlagueScumBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instabreak()
+                    .sound(SoundType.SLIME_BLOCK).noOcclusion().noCollission().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> ROTTEN_PLANKS = BLOCKS.register("rotten_planks",
+            () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f, 1f)
+                    .sound(SoundType.NETHER_WOOD).ignitedByLava()));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> ROTTEN_HAY = BLOCKS.register("rotten_hay",
+            () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GREEN).strength(0.5f)
+                    .sound(SoundType.WET_GRASS).ignitedByLava()));
+    public static final DeferredBlock<com.bromax.pestilence.block.RatBurrowBlock> RAT_BURROW = BLOCKS.register("rat_burrow",
+            () -> new com.bromax.pestilence.block.RatBurrowBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6f)
+                    .sound(SoundType.ROOTED_DIRT)));
+    public static final DeferredItem<?> PLAGUE_MOULD_ITEM = ITEMS.registerSimpleBlockItem(PLAGUE_MOULD);
+    public static final DeferredItem<?> PLAGUE_ASH_ITEM = ITEMS.registerSimpleBlockItem(PLAGUE_ASH);
+    public static final DeferredItem<?> PLAGUE_SCUM_ITEM = ITEMS.register("plague_scum",
+            () -> new net.minecraft.world.item.PlaceOnWaterBlockItem(PLAGUE_SCUM.get(), new Item.Properties()));
+    public static final DeferredItem<?> ROTTEN_PLANKS_ITEM = ITEMS.registerSimpleBlockItem(ROTTEN_PLANKS);
+    public static final DeferredItem<?> ROTTEN_HAY_ITEM = ITEMS.registerSimpleBlockItem(ROTTEN_HAY);
+    public static final DeferredItem<?> RAT_BURROW_ITEM = ITEMS.registerSimpleBlockItem(RAT_BURROW);
+
     public static final DeferredItem<?> WATCH_LEDGER_ITEM = ITEMS.registerSimpleBlockItem(WATCH_LEDGER);
     public static final DeferredItem<?> VOTIVE_SHRINE_ITEM = ITEMS.registerSimpleBlockItem(VOTIVE_SHRINE);
     public static final DeferredItem<Item> TALLOW_VOTIVE = ITEMS.register("tallow_votive", () -> new com.bromax.pestilence.item.VotiveItem(new Item.Properties().stacksTo(16), 0));

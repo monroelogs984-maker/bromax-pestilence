@@ -1,0 +1,26 @@
+size 16 16
+gradramp dirt 9 #241a12 #34261a #4a3726 #614a34 #785e44
+layer base
+import /tmp/claude-1000/s/944969176108/scratchpad/van/coarse_dirt.png
+remap dirt
+layer hole
+gradramp hole 5 #080604 #120e0a #1e1610 #2c2018
+rect 6 6 4 4 hole.0
+rect 5 7 6 2 hole.0
+rect 7 5 2 6 hole.0
+px 5 6 hole.2
+px 10 6 hole.1
+px 6 5 hole.2
+px 9 5 hole.1
+px 5 9 hole.1
+px 10 9 hole.1
+px 6 10 hole.1
+px 9 10 hole.1
+px 4 7 hole.3
+px 4 8 hole.3
+px 7 4 hole.3
+px 8 4 hole.3
+px 11 7 dirt.1
+px 11 8 dirt.1
+px 7 11 dirt.1
+px 8 11 dirt.1

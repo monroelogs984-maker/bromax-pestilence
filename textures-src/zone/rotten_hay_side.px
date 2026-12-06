@@ -1,0 +1,15 @@
+size 16 16
+gradramp hay 10 #22200f #34321c #48462a #5c5a38 #6e6a44 #807a50
+layer base
+import /tmp/claude-1000/s/944969176108/scratchpad/van/hay_block_side.png
+remap hay
+jitter hay 0.08 13
+layer mould
+px 3 4 #56643e
+px 4 4 #788a52
+px 4 5 #3a4630
+px 11 8 #788a52
+px 12 8 #56643e
+px 7 12 #56643e
+px 8 12 #788a52
+px 13 2 #56643e

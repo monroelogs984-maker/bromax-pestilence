@@ -1,0 +1,23 @@
+size 16 16
+gradramp rot 10 #1e1a16 #2e2822 #423a30 #564c3e #6a5e4c #7e725c
+layer base
+import /tmp/claude-1000/s/944969176108/scratchpad/van/oak_planks.png
+remap rot
+jitter rot 0.1 11
+layer mould
+gradramp m 4 #3a4630 #56643e #788a52
+px 2 1 m.2
+px 3 1 m.1
+px 3 2 m.0
+px 12 5 m.2
+px 13 5 m.1
+px 9 9 m.1
+px 10 9 m.2
+px 10 10 m.0
+px 4 13 m.2
+px 5 13 m.1
+px 14 14 m.1
+layer cracks
+line 6 2 8 3 #14100c
+line 11 10 13 11 #14100c
+line 1 9 2 10 #14100c

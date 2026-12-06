@@ -108,3 +108,11 @@ textures/item/hallowed_water.png
 textures/item/vinegar_bandage.png
 textures/mob_effect/marked.png
 textures/block/watch_ledger_page.png
+textures/block/plague_mould.png
+textures/block/plague_ash.png
+textures/block/plague_scum.png
+textures/block/rotten_planks.png
+textures/block/rotten_hay_side.png
+textures/block/rotten_hay_top.png
+textures/block/rat_burrow_top.png
+textures/block/rat_burrow_side.png

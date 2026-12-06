@@ -1,1 +1,8 @@
-{ "values": [ "bromaxpestilence:rat_warren", "bromaxpestilence:blighted_soil" ] }
+{
+  "values": [
+    "bromaxpestilence:rat_warren",
+    "bromaxpestilence:blighted_soil",
+    "bromaxpestilence:plague_ash",
+    "bromaxpestilence:rat_burrow"
+  ]
+}

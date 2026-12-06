@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "bromaxpestilence:block/rat_burrow_top",
+    "side": "bromaxpestilence:block/rat_burrow_side",
+    "bottom": "bromaxpestilence:block/rat_burrow_side"
+  }
+}

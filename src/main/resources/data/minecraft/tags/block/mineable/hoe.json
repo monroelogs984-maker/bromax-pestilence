@@ -1,1 +1,7 @@
-{ "values": [ "bromaxpestilence:withered_leaves" ] }
+{
+  "values": [
+    "bromaxpestilence:withered_leaves",
+    "bromaxpestilence:rotten_hay",
+    "bromaxpestilence:plague_mould"
+  ]
+}

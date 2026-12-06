@@ -89,6 +89,7 @@ public final class Dangers {
     private static final ResourceLocation LIVING_TOUGHNESS = Pestilence.id("living_toughness");
     private static final ResourceLocation LIVING_DAMAGE = Pestilence.id("living_damage");
     private static final Map<UUID, Boolean> IN_ZONE = new HashMap<>();
+    private static final Map<UUID, Integer> FOG = new HashMap<>();
 
     private Dangers() {}
 
@@ -502,7 +503,14 @@ public final class Dangers {
         int t = player.tickCount;
         if (t % 600 == 0 && !Living.carried(player).isEmpty()) Living.tick(player, Tracker.inBrazier(level, player.blockPosition()));
         if (t % 100 == 0) tickTrinkets(level, player);
-        if (level.dimension() != Level.OVERWORLD) return;
+        if (level.dimension() != Level.OVERWORLD) {
+            if (t % 40 == 0 && FOG.getOrDefault(player.getUUID(), 0) != 0) {
+                FOG.put(player.getUUID(), 0);
+                IN_ZONE.put(player.getUUID(), false);
+                com.bromax.pestilence.world.ZoneFog.send(player, 0);
+            }
+            return;
+        }
         if (t % 20 == 0) Hunts.tick(level, player);
         if (t % 40 == 0 && DangerConfig.ZONES.get()) tickZone(level, player);
         if (t % 10 == 0 && Gear.wearing(player, GearRegistry.PILGRIMS_LANTERN.get())) reveal(level, player);
@@ -525,6 +533,9 @@ public final class Dangers {
         BlockPos pos = player.blockPosition();
         var zone = Tracker.zoneAt(level, pos);
         boolean inside = zone.isPresent() && !Tracker.inBrazier(level, pos);
+        int depth = !inside ? 0 : Tracker.inZoneCore(level, pos) ? 2 : 1;
+        Integer was = FOG.put(player.getUUID(), depth);
+        if (was == null || was != depth) com.bromax.pestilence.world.ZoneFog.send(player, depth);
         Boolean before = IN_ZONE.put(player.getUUID(), inside);
         if (before != null && before != inside) {
             player.displayClientMessage(Component.translatable("message." + Pestilence.MODID + (inside ? ".zone_enter" : ".zone_leave"))
@@ -561,10 +572,17 @@ public final class Dangers {
     }
 
     @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        FOG.remove(event.getEntity().getUUID());
+        IN_ZONE.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         SpawnBudget.clear();
         Hunts.clear();
         IN_ZONE.clear();
+        FOG.clear();
     }
 
     /** The Physician's Satchel and other remedies-related trinkets keep this for tooltips. */

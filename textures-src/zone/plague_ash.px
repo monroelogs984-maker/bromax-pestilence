@@ -1,0 +1,14 @@
+size 16 16
+gradramp ash 8 #34302c #46423e #5a5652 #6e6a64 #848078
+layer base
+import /tmp/claude-1000/s/944969176108/scratchpad/van/snow.png
+remap ash
+jitter ash 0.35 3
+layer specks
+px 2 3 #3e3a36
+px 9 1 #3e3a36
+px 13 7 #3e3a36
+px 5 10 #3e3a36
+px 11 13 #3e3a36
+px 1 12 #4a4642
+px 7 6 #4a4642

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bromaxpestilence:block/rotten_hay_top",
+    "side": "bromaxpestilence:block/rotten_hay_side"
+  }
+}

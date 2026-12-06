@@ -737,7 +737,7 @@ def build(name):
     model = os.path.join(ASSETS, 'models', 'item', f'{name}.json')
     if name == 'plague_mask' or not os.path.exists(model) or 'generated' in open(model).read() or 'handheld' in open(model).read():
         if name != 'plague_mask' or not os.path.exists(model):
-            write_json(model, {'parent': 'minecraft:item/handheld' if name in HANDHELD else 'minecraft:item/generated',
+            write_json(model, {'parent': 'bromaxpestilence:item/plague_weapon' if name in HANDHELD else 'minecraft:item/generated',
                                'textures': {'layer0': f'bromaxpestilence:item/{name}'}})
     return f'textures/item/{name}.png'
 

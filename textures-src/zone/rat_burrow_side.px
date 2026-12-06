@@ -1,0 +1,5 @@
+size 16 16
+gradramp dirt 9 #241a12 #34261a #4a3726 #614a34 #785e44
+layer base
+import /tmp/claude-1000/s/944969176108/scratchpad/van/rooted_dirt.png
+remap dirt
