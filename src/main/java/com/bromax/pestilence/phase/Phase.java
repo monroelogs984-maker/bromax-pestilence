@@ -52,6 +52,18 @@ public final class Phase {
         }
     }
 
+    /** The plague's creatures have learned a new trick (Maturity step 1 to 5). */
+    static void announceMaturity(MinecraftServer server, int step) {
+        Component title = Component.translatable("message." + Pestilence.MODID + ".maturity", step,
+                Component.translatable("maturity." + Pestilence.MODID + "." + step)).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
+        Component detail = Component.translatable("maturity." + Pestilence.MODID + "." + step + ".desc").withStyle(ChatFormatting.GRAY);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            player.sendSystemMessage(title);
+            player.sendSystemMessage(detail);
+            player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 1f, 0.6f);
+        }
+    }
+
     /** Ops, or the owner of a singleplayer world (who may not have cheats on). */
     public static boolean canDecide(MinecraftServer server, ServerPlayer player) {
         return server.getPlayerList().isOp(player.getGameProfile()) || server.isSingleplayerOwner(player.getGameProfile());

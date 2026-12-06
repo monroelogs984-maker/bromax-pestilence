@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 
 import java.util.HashMap;
@@ -50,6 +51,9 @@ public class VillageOutbreaks extends SavedData {
         long lastSick;
         int deaths;
         int cures;
+        /** Fallen villages only: how far the plague has dug in (0-10). See tickDread. */
+        int dread;
+        long dreadDay = -1;
         final Map<UUID, Integer> helpers = new HashMap<>();
     }
 
@@ -116,9 +120,102 @@ public class VillageOutbreaks extends SavedData {
         return villages.containsKey(centre.asLong());
     }
 
+    /** The highest dread of any fallen village within range, or 0. */
+    public int dreadNear(BlockPos pos, int range) {
+        int best = 0;
+        for (Map.Entry<Long, Village> e : villages.entrySet()) {
+            Village v = e.getValue();
+            if (v.status == Status.FALLEN && v.dread > best && BlockPos.of(e.getKey()).distSqr(pos) <= (double) range * range) best = v.dread;
+        }
+        return best;
+    }
+
+    public int dread(BlockPos centre) {
+        Village v = villages.get(centre.asLong());
+        return v == null ? 0 : v.dread;
+    }
+
+    public Status status(BlockPos centre) {
+        Village v = villages.get(centre.asLong());
+        return v == null ? null : v.status;
+    }
+
+    /**
+     * Once a day for each fallen village: its dread grows by one (up to ten), making the plague's
+     * creatures spawned near it tougher; every second day from dread 4 it sends a raid on the nearest
+     * village still standing. A lit brazier whose smoke covers its centre, with no plague creature
+     * left within its bounds, takes dread down by two a day; at nothing, the village is reclaimed.
+     */
+    private void tickDread(ServerLevel level, long day) {
+        if (!com.bromax.pestilence.DangerConfig.FALLEN_GROWTH.get()) return;
+        for (Map.Entry<Long, Village> e : villages.entrySet()) {
+            Village v = e.getValue();
+            if (v.status != Status.FALLEN) continue;
+            if (v.dreadDay < 0) v.dreadDay = day;
+            if (day <= v.dreadDay) continue;
+            v.dreadDay = day;
+            BlockPos c = BlockPos.of(e.getKey());
+            setDirty();
+            boolean warded = level.isLoaded(c) && Tracker.inBrazier(level, c)
+                    && level.getEntitiesOfClass(LivingEntity.class, new AABB(c).inflate(RADIUS), SpawnBudget::isPlagueMob).isEmpty();
+            if (warded) {
+                v.dread = Math.max(0, v.dread - 2);
+                if (v.dread == 0) {
+                    v.status = Status.SURVIVED;
+                    Plague.addPoints(level, -15);
+                    announce(level, c, "village_reclaimed", ChatFormatting.GOLD);
+                } else {
+                    announce(level, c, "village_dread_falls", ChatFormatting.DARK_GREEN);
+                }
+                continue;
+            }
+            v.dread = Math.min(10, v.dread + 1);
+            if (v.dread >= com.bromax.pestilence.DangerConfig.RAID_MIN_POINTS.get() && day % 2 == 0) raid(level, c, v.dread);
+        }
+    }
+
+    private void raid(ServerLevel level, BlockPos from, int dread) {
+        BlockPos target = null;
+        for (Map.Entry<Long, Village> e : villages.entrySet()) {
+            if (e.getValue().status == Status.FALLEN) continue;
+            BlockPos c = BlockPos.of(e.getKey());
+            double d = c.distSqr(from);
+            if (d > 400 * 400 || target != null && d >= target.distSqr(from)) continue;
+            target = c;
+        }
+        if (target == null || !level.isLoaded(target) || level.getNearestPlayer(target.getX(), target.getY(), target.getZ(), 128, false) == null) return;
+        java.util.List<java.util.function.Supplier<? extends net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>>> pool = java.util.List.of(
+                com.bromax.pestilence.ModRegistry.AFFLICTED_VILLAGER, com.bromax.pestilence.ModRegistry.AFFLICTED_VILLAGER, com.bromax.pestilence.ModRegistry.AFFLICTED_WOLF,
+                com.bromax.pestilence.ModRegistry.AFFLICTED_PIG, com.bromax.pestilence.ModRegistry.GRAVEDIGGER, com.bromax.pestilence.ModRegistry.FLAGELLANT);
+        int size = 3 + dread / 2;
+        double angle = Math.atan2(from.getZ() - target.getZ(), from.getX() - target.getX());
+        int phase = com.bromax.pestilence.phase.PestilenceData.phase(level);
+        int sent = 0;
+        for (int i = 0; i < size * 3 && sent < size; i++) {
+            var mob = pool.get(level.random.nextInt(pool.size())).get().create(level);
+            if (mob == null) continue;
+            if (mob instanceof com.bromax.pestilence.entity.PhaseGated g && phase < Math.min(g.minPhase(), 3)) { mob.discard(); continue; }
+            double a = angle + (level.random.nextDouble() - 0.5) * 0.8;
+            int x = (int) (target.getX() + Math.cos(a) * (RADIUS + 8)), z = (int) (target.getZ() + Math.sin(a) * (RADIUS + 8));
+            BlockPos at = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            if (!level.isLoaded(at)) { mob.discard(); continue; }
+            mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360f, 0f);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.EVENT, null);
+            mob.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
+            mob.setPersistenceRequired();
+            level.addFreshEntity(mob);
+            sent++;
+        }
+        if (sent > 0) {
+            announce(level, target, "village_raid", ChatFormatting.DARK_RED);
+            level.playSound(null, target, net.minecraft.sounds.SoundEvents.BELL_BLOCK, net.minecraft.sounds.SoundSource.HOSTILE, 3f, 0.5f);
+        }
+    }
+
     /** Every minute: settle outbreaks that have gone half a day without a sick villager. */
     public void tick(ServerLevel level) {
         long now = level.getGameTime();
+        tickDread(level, level.getDayTime() / 24000L);
         for (Map.Entry<Long, Village> e : villages.entrySet()) {
             Village v = e.getValue();
             BlockPos c = BlockPos.of(e.getKey());
@@ -168,6 +265,8 @@ public class VillageOutbreaks extends SavedData {
             v.lastSick = c.getLong("lastSick");
             v.deaths = c.getInt("deaths");
             v.cures = c.getInt("cures");
+            v.dread = c.getInt("dread");
+            v.dreadDay = c.contains("dreadDay") ? c.getLong("dreadDay") : -1;
             for (Tag h : c.getList("helpers", Tag.TAG_COMPOUND)) {
                 CompoundTag hc = (CompoundTag) h;
                 v.helpers.put(hc.getUUID("id"), hc.getInt("cures"));
@@ -187,6 +286,8 @@ public class VillageOutbreaks extends SavedData {
             c.putLong("lastSick", v.lastSick);
             c.putInt("deaths", v.deaths);
             c.putInt("cures", v.cures);
+            c.putInt("dread", v.dread);
+            c.putLong("dreadDay", v.dreadDay);
             ListTag helpers = new ListTag();
             v.helpers.forEach((id, n) -> {
                 CompoundTag hc = new CompoundTag();

@@ -206,23 +206,6 @@ public final class PlagueEvents {
         if (chance > 0 && entity.getRandom().nextDouble() < chance) Plague.infect(entity, Disease.DYSENTERY);
     }
 
-    /** Phase gates for natural spawns: each plague mob has a phase it appears from; few rats while dormant. */
-    @SubscribeEvent
-    public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
-        if (event.getSpawnType() != MobSpawnType.NATURAL && event.getSpawnType() != MobSpawnType.CHUNK_GENERATION) return;
-        int phase = PestilenceData.phase(event.getEntity().level());
-        if (event.getEntity() instanceof com.bromax.pestilence.entity.PhaseGated
-                && event.getEntity().getRandom().nextDouble() >= PestConfig.naturalSpawnRate()) {
-            event.setSpawnCancelled(true);
-            return;
-        }
-        if (event.getEntity() instanceof com.bromax.pestilence.entity.PhaseGated gated && phase < gated.minPhase()) {
-            event.setSpawnCancelled(true);
-        } else if (event.getEntity().getType() == ModRegistry.PLAGUE_RAT.get() && phase < Phase.FULL_RATS && event.getEntity().getRandom().nextBoolean()) {
-            event.setSpawnCancelled(true);
-        }
-    }
-
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         PestilenceData.get(event.getServer()).tickDay(event.getServer());

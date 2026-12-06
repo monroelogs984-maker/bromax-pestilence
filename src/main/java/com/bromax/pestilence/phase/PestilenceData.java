@@ -24,6 +24,14 @@ public class PestilenceData extends SavedData {
     private boolean blackblight;
     private java.util.UUID rider;
     private long riderSince;
+    /** Game time before which the phase may not climb again (see DangerConfig.PHASE_MIN_TICKS). */
+    private long holdUntil;
+    /** Game time until which a votive stills all growth. */
+    private long stilledUntil;
+    /** Ticks of Overworld play since phase 1, and the Maturity step reached. */
+    private long matureTicks;
+    private int maturity;
+    private boolean forcing;
 
     public static PestilenceData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
@@ -44,6 +52,10 @@ public class PestilenceData extends SavedData {
         data.riderSince = tag.getLong("riderSince");
         data.halt = tag.contains("halt") ? tag.getInt("halt") : -1;
         data.blackblight = tag.getBoolean("blackblight");
+        data.holdUntil = tag.getLong("holdUntil");
+        data.stilledUntil = tag.getLong("stilledUntil");
+        data.matureTicks = tag.getLong("matureTicks");
+        data.maturity = tag.getInt("maturity");
         return data;
     }
 
@@ -56,6 +68,10 @@ public class PestilenceData extends SavedData {
         tag.putLong("riderSince", riderSince);
         tag.putInt("halt", halt);
         tag.putBoolean("blackblight", blackblight);
+        tag.putLong("holdUntil", holdUntil);
+        tag.putLong("stilledUntil", stilledUntil);
+        tag.putLong("matureTicks", matureTicks);
+        tag.putInt("maturity", maturity);
         return tag;
     }
 
@@ -91,8 +107,45 @@ public class PestilenceData extends SavedData {
         if (from != 0) Phase.announce(server, from, 0);
     }
 
+    /** Growth and relief from play. Growth is ignored while a votive burns. */
     public void add(MinecraftServer server, double amount) {
+        if (amount > 0 && stilled(server)) return;
         set(server, points + amount);
+    }
+
+    /** Commands: ignores the phase hold and votives. */
+    public void force(MinecraftServer server, double value) {
+        forcing = true;
+        try {
+            set(server, value);
+        } finally {
+            forcing = false;
+        }
+    }
+
+    public boolean stilled(MinecraftServer server) {
+        return server.overworld().getGameTime() < stilledUntil;
+    }
+
+    /** Ticks left on a votive's stillness (0 when none). */
+    public long stilledFor(MinecraftServer server) {
+        return Math.max(0, stilledUntil - server.overworld().getGameTime());
+    }
+
+    /** A votive is lit: still the growth for this long (capped). */
+    public void still(MinecraftServer server, long ticks, long maxTicks) {
+        long now = server.overworld().getGameTime();
+        stilledUntil = Math.min(Math.max(stilledUntil, now) + ticks, now + maxTicks);
+        setDirty();
+    }
+
+    /** Ticks left before the phase may climb again (0 when free). */
+    public long heldFor(MinecraftServer server) {
+        return Math.max(0, holdUntil - server.overworld().getGameTime());
+    }
+
+    public int maturity() {
+        return maturity;
     }
 
     /** The highest phase the Pestilence may reach: the config/preset cap, or where a player halted it. */
@@ -121,18 +174,39 @@ public class PestilenceData extends SavedData {
             setDirty();
             return;
         }
+        long now = server.overworld().getGameTime();
+        // A fresh phase holds for a while: points can pile up to just under the next threshold, no further.
+        if (!forcing && now < holdUntil && phase < Phase.MAX) points = Math.min(points, threshold(phase + 1) - 0.01);
         int newPhase = phaseFor(points);
         if (newPhase != phase) {
             int old = phase;
             phase = newPhase;
+            if (newPhase > old) holdUntil = now + com.bromax.pestilence.DangerConfig.PHASE_MIN_TICKS.get();
             Phase.announce(server, old, newPhase);
         }
         setDirty();
     }
 
-    /** Called every server tick: adds the daily growth once per new Minecraft day. */
+    /** Called every server tick: daily growth, passive growth each minute, and Maturity. */
     public void tickDay(MinecraftServer server) {
-        long day = server.overworld().getDayTime() / 24000L;
+        var overworld = server.overworld();
+        boolean someone = !overworld.players().isEmpty();
+        if (someone && server.getTickCount() % 1200 == 0 && !blackblight) {
+            double perMinute = com.bromax.pestilence.DangerConfig.perPhase(com.bromax.pestilence.DangerConfig.PASSIVE_PER_MINUTE.get(), phase);
+            if (perMinute > 0) add(server, perMinute * PestConfig.preset().growthScale());
+        }
+        if (someone && phase >= 1 && server.getTickCount() % 20 == 0 && com.bromax.pestilence.DangerConfig.MATURITY.get()) {
+            matureTicks += 20;
+            int step = 0;
+            List<? extends Integer> steps = com.bromax.pestilence.DangerConfig.MATURITY_TICKS.get();
+            for (int i = 0; i < steps.size() && i < 5; i++) if (matureTicks >= steps.get(i)) step = i + 1;
+            if (step > maturity) {
+                maturity = step;
+                Phase.announceMaturity(server, step);
+            }
+            if (server.getTickCount() % 600 == 0) setDirty();
+        }
+        long day = overworld.getDayTime() / 24000L;
         if (lastDay < 0) {
             lastDay = day;
             setDirty();

@@ -209,7 +209,7 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
 
     // ---- hardening ---------------------------------------------------------------------------
 
-    private static Harm harmOf(DamageSource source) {
+    public static Harm harmOf(DamageSource source) {
         if (source.is(DamageTypeTags.IS_PROJECTILE)) return Harm.PROJECTILE;
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return Harm.EXPLOSION;
         if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) return Harm.MAGIC;
@@ -217,11 +217,36 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
         return null;
     }
 
-    /** Fire, lightning and consecrated steel strip what it has learned. */
+    /** Fire, lightning, consecrated and hallowed steel, and hallowed quarrels strip what it has learned. */
     private static boolean strips(DamageSource source) {
         if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_LIGHTNING)) return true;
+        if (source.getDirectEntity() != null && source.getDirectEntity().getPersistentData().getBoolean(com.bromax.pestilence.gear.HallowedQuarrelItem.TAG)) return true;
         return source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker
-                && attacker.getMainHandItem().is(ModRegistry.CONSECRATED_CLEAVER.get());
+                && (attacker.getMainHandItem().is(ModRegistry.CONSECRATED_CLEAVER.get()) || com.bromax.pestilence.gear.Gear.isHallowedWeapon(attacker.getMainHandItem()));
+    }
+
+    private int maturity;
+
+    /** The older the plague, the sharper its Forms: they leap at Maturity III and find prey through walls at IV. */
+    public void mature(int step) {
+        if (step <= maturity) return;
+        if (maturity < 3 && step >= 3 && getBbHeight() < 2.2f) goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.LeapAtTargetGoal(this, 0.45f));
+        maturity = step;
+    }
+
+    /** Hallowed water and the like: everything it has hardened against is gone. */
+    public void stripHardening() {
+        if (level() instanceof ServerLevel level) strip(level);
+    }
+
+    /** The plague's memory: it arrives already hardened against what players use most. */
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (level() instanceof ServerLevel level && strain.isEmpty()) {
+            Harm learned = com.bromax.pestilence.world.PlagueMemory.learned(level.getServer());
+            if (learned != null) strain.put(learned, 2 * com.bromax.pestilence.DangerConfig.MEMORY_STACKS.get());
+        }
     }
 
     public int hardening(Harm harm) {
@@ -255,6 +280,10 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
                 }
             }
         }
+        int minHits = com.bromax.pestilence.DangerConfig.MIN_HITS.get();
+        if (tier() >= PESTILENT && minHits > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            amount = Math.min(amount, getMaxHealth() / minHits);
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && level() instanceof ServerLevel level) {
             onHurt(level, source);
@@ -282,7 +311,11 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
         super.die(source);
         if (level() instanceof ServerLevel level) {
             callTheNest(level);
-            if (source.getEntity() instanceof Player) Plague.addPoints(this, PestConfig.POINTS_FORM_KILLED.get() * tier());
+            if (source.getEntity() instanceof Player) {
+                Plague.addPoints(this, PestConfig.POINTS_FORM_KILLED.get() * tier());
+                com.bromax.pestilence.world.Omens.provoke(level.getServer(), blockPosition());
+            }
+            spawnAtLocation(new net.minecraft.world.item.ItemStack(com.bromax.pestilence.DangerRegistry.FORM_REMAINS.get(), tier()));
         }
     }
 
@@ -291,6 +324,10 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (maturity >= 4 && getTarget() == null && tickCount % 20 == 0) {
+            net.minecraft.world.entity.player.Player prey = level().getNearestPlayer(this, 12);
+            if (prey != null && !prey.isCreative() && !prey.isSpectator()) setTarget(prey);
+        }
         if (!(level() instanceof ServerLevel level)) return;
         int churn = entityData.get(CHURN);
         if (churn > 0) {
@@ -307,6 +344,13 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
             if (smoke) {
                 strip(level);
                 hurt(damageSources().magic(), 2f);
+            } else if (tier() >= GREATER && !isOnFire() && getHealth() < getMaxHealth()) {
+                // Greater and Pestilent Forms knit themselves back together; fire and smoke stop it. Green motes show it.
+                double regen = tier() >= PESTILENT ? com.bromax.pestilence.DangerConfig.REGEN_PESTILENT.get() : com.bromax.pestilence.DangerConfig.REGEN_GREATER.get();
+                if (regen > 0) {
+                    heal((float) regen);
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() * 0.7, getZ(), 2, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0);
+                }
             }
             if (!strain.isEmpty() && strain.values().stream().anyMatch(v -> v >= 6)) {
                 level.sendParticles(ParticleTypes.ASH, getX(), getY() + getBbHeight() * 0.6, getZ(), 4, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.01);
@@ -339,6 +383,7 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
     public boolean doHurtTarget(Entity target) {
         if (isChurning()) return false;
         boolean hit = super.doHurtTarget(target);
+        if (hit && target instanceof LivingEntity living) com.bromax.pestilence.Dangers.attrition(this, living);
         if (hit && target instanceof LivingEntity living) {
             Plague.tryContactInfect(living, PestConfig.AFFLICTED_BITE_CHANCE.get() * (1 + 0.5 * (tier() - 1)), disease());
             onHit(living);

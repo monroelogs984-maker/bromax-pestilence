@@ -19,7 +19,9 @@ public class Pestilence {
     public Pestilence(IEventBus bus, ModContainer container) {
         ModRegistry.register(bus);
         container.registerConfig(ModConfig.Type.COMMON, PestConfig.SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, DangerConfig.SPEC, MODID + "-dangers.toml");
         NeoForge.EVENT_BUS.register(PlagueEvents.class);
+        NeoForge.EVENT_BUS.register(Dangers.class);
     }
 
     public static ResourceLocation id(String path) {

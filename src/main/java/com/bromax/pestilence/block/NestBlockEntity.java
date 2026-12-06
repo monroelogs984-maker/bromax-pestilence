@@ -40,6 +40,8 @@ public class NestBlockEntity extends BlockEntity {
     private int growth;
     private int dayTimer;
     private int timer;
+    /** Days spent at stage III or IV: the Plague Zone grows with them. */
+    private int zoneDays;
 
     public NestBlockEntity(BlockPos pos, BlockState state) {
         super(ModRegistry.NEST_BE.get(), pos, state);
@@ -64,7 +66,9 @@ public class NestBlockEntity extends BlockEntity {
         if (++nest.dayTimer >= 24000) {
             nest.dayTimer = 0;
             com.bromax.pestilence.Plague.addPoints(server, PestConfig.POINTS_NEST_DAILY.get() * stage);
+            if (stage >= 3) nest.zoneDays++;
         }
+        if (nest.timer % 200 == 0) Tracker.setZone(server, pos, zoneRadius(server.getBlockState(pos).getValue(NestBlock.STAGE), nest.zoneDays));
         nest.setChanged();
 
         if (server.getNearestPlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 48, false) == null) return;
@@ -102,6 +106,17 @@ public class NestBlockEntity extends BlockEntity {
             int attempts = block.kind() == NestKind.WELL ? 2 * stage : stage;
             Blight.spread(server, pos, PestConfig.BLIGHT_RADIUS_PER_STAGE.get() * stage + (block.kind() == NestKind.WELL ? 2 : 0), attempts);
         }
+    }
+
+    /** The Plague Zone a nest holds: none below stage III, then growing each day up to the cap. */
+    public static int zoneRadius(int stage, int days) {
+        if (stage < 3) return 0;
+        int r = com.bromax.pestilence.DangerConfig.ZONE_BASE.get() + com.bromax.pestilence.DangerConfig.ZONE_PER_DAY.get() * days + (stage >= 4 ? 32 : 0);
+        return Math.min(r, com.bromax.pestilence.DangerConfig.ZONE_MAX.get());
+    }
+
+    public int zoneDays() {
+        return zoneDays;
     }
 
     /** A warren that reaches stage IV (from Rat Season) gives up its Rat King, if none reigns nearby. */
@@ -172,7 +187,10 @@ public class NestBlockEntity extends BlockEntity {
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level != null && !level.isClientSide) Tracker.addNest(level, worldPosition);
+        if (level != null && !level.isClientSide) {
+            Tracker.addNest(level, worldPosition);
+            Tracker.setZone(level, worldPosition, zoneRadius(getBlockState().getValue(NestBlock.STAGE), zoneDays));
+        }
     }
 
     @Override
@@ -191,6 +209,7 @@ public class NestBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         growth = tag.getInt("growth");
         dayTimer = tag.getInt("dayTimer");
+        zoneDays = tag.getInt("zoneDays");
     }
 
     @Override
@@ -198,5 +217,6 @@ public class NestBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.putInt("growth", growth);
         tag.putInt("dayTimer", dayTimer);
+        tag.putInt("zoneDays", zoneDays);
     }
 }

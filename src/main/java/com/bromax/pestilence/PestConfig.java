@@ -18,6 +18,14 @@ public final class PestConfig {
         final double growth, contagion, spawns, fallen;
         final int maxPhase;
 
+        public double growthScale() {
+            return growth;
+        }
+
+        public double spawnScale() {
+            return spawns;
+        }
+
         Preset(double growth, double contagion, double spawns, int maxPhase, double fallen) {
             this.growth = growth;
             this.contagion = contagion;

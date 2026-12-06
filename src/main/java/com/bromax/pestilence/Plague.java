@@ -19,6 +19,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import java.util.Set;
@@ -71,6 +72,7 @@ public final class Plague {
     /** The mask, worn on the head or (with Curios) in a head slot over a helmet. */
     public static boolean wearsMask(LivingEntity entity) {
         return entity.getItemBySlot(EquipmentSlot.HEAD).is(ModRegistry.PLAGUE_MASK.get())
+                || entity.getItemBySlot(EquipmentSlot.HEAD).is(GearRegistry.HALLOWED_SALLET.get())
                 || com.bromax.pestilence.compat.Compat.curios() && com.bromax.pestilence.compat.Compat.wearing(entity, ModRegistry.PLAGUE_MASK.get(), false);
     }
 
@@ -89,7 +91,9 @@ public final class Plague {
             if (p.distanceToSqr(entity) <= CenserItem.RADIUS * CenserItem.RADIUS && CenserItem.isSwinging(p)) return 0;
         }
         if (!entity.level().getEntitiesOfClass(com.bromax.pestilence.entity.FumigationCloud.class, entity.getBoundingBox().inflate(com.bromax.pestilence.entity.FumigationCloud.RADIUS)).isEmpty()) return 0;
-        return com.bromax.pestilence.compat.Compat.wearing(entity, ModRegistry.POMANDER.get(), false) ? 0.5 : 1;
+        double exposure = com.bromax.pestilence.compat.Compat.wearing(entity, ModRegistry.POMANDER.get(), false) ? 0.5 : 1;
+        if (com.bromax.pestilence.gear.Gear.wearing(entity, GearRegistry.VINEGAR_SPONGE.get())) exposure *= 0.5;
+        return exposure;
     }
 
     /** The Rat-tail Bracelet: no rat, swarm, flea or fly can give you anything. */
@@ -112,8 +116,11 @@ public final class Plague {
         if (wearsMask(entity)) exposure -= mask;
         double perPiece = (1.0 - mask) / 3.0;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-            if (entity.getItemBySlot(slot).is(ModRegistry.DOCTORS_GARB)) exposure -= perPiece;
+            ItemStack worn = entity.getItemBySlot(slot);
+            if (worn.is(ModRegistry.DOCTORS_GARB) || worn.getItem() instanceof com.bromax.pestilence.gear.HallowedArmorItem) exposure -= perPiece;
         }
+        if (com.bromax.pestilence.gear.Gear.blightbornSet(entity)) return 0;   // the plague takes you for its own
+        if (com.bromax.pestilence.gear.Gear.wearing(entity, GearRegistry.TOADSTONE_RING.get())) exposure *= 0.7;
         return Math.max(0, exposure);
     }
 
@@ -171,7 +178,7 @@ public final class Plague {
         return AfflictedMob.formOf(entity.getType()) != null;
     }
 
-    private static void convert(LivingEntity entity) {
+    public static void convert(LivingEntity entity) {
         if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
         AfflictedMob mob = AfflictedMob.formOf(entity.getType()).create(level);
         if (mob == null) return;

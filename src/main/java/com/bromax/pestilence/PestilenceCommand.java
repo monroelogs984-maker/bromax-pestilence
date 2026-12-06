@@ -120,7 +120,7 @@ public final class PestilenceCommand {
     private static int setPoints(CommandContext<CommandSourceStack> ctx, double value, boolean add) {
         MinecraftServer server = ctx.getSource().getServer();
         PestilenceData data = PestilenceData.get(server);
-        if (add) data.add(server, value); else data.set(server, value);
+        data.force(server, add ? data.points() + value : value);
         return status(ctx);
     }
 

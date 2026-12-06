@@ -87,6 +87,29 @@ public abstract class AfflictedMob extends Monster implements GeoEntity, com.bro
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, false));
+        // Herds: from the Outbreak on, the Afflicted go after healthy beasts that could catch it (low priority).
+        targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.animal.Animal.class, 10, true, false,
+                e -> com.bromax.pestilence.DangerConfig.MOB_CONTAGION.get() && com.bromax.pestilence.Plague.isHostAnimal(e) && com.bromax.pestilence.Plague.canCatch(e)
+                        && com.bromax.pestilence.phase.PestilenceData.phase(level()) >= 2));
+    }
+
+    // ---- Maturity (see Dangers.onJoin) -------------------------------------------------------
+
+    private int maturity;
+
+    /** The older the plague, the sharper its creatures: doors, leaps, a nose for prey behind walls, healing. */
+    public void mature(int step) {
+        if (step <= maturity) return;
+        if (maturity < 2 && step >= 2 && getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation nav) {
+            nav.setCanOpenDoors(true);
+            goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.BreakDoorGoal(this, d -> d == net.minecraft.world.Difficulty.HARD || d == net.minecraft.world.Difficulty.NORMAL));
+        }
+        if (maturity < 3 && step >= 3 && getBbHeight() < 1.6f) goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.LeapAtTargetGoal(this, 0.4f));
+        maturity = step;
+    }
+
+    public int maturity() {
+        return maturity;
     }
 
     /** What a blow passes on: septicemic plague, or the Rot from the Danse Macabre on. */
@@ -114,6 +137,7 @@ public abstract class AfflictedMob extends Monster implements GeoEntity, com.bro
         boolean hit = super.doHurtTarget(target);
         if (hit && target instanceof LivingEntity living) {
             Plague.tryContactInfect(living, PestConfig.AFFLICTED_BITE_CHANCE.get(), contactDisease());
+            com.bromax.pestilence.Dangers.attrition(this, living);
             // In the Blackblight every bite may carry it
             if (com.bromax.pestilence.phase.PestilenceData.phase(level()) >= com.bromax.pestilence.phase.Phase.BLACKBLIGHT && random.nextFloat() < 0.08f) {
                 com.bromax.pestilence.disease.Blackblight.infect(living);
@@ -166,6 +190,14 @@ public abstract class AfflictedMob extends Monster implements GeoEntity, com.bro
             if (--coalesceTicks == 0 && getUUID().equals(coalesceLeader)) com.bromax.pestilence.world.Coalescence.finish(level, this);
         } else if (tickCount % 40 == 0) {
             com.bromax.pestilence.world.Coalescence.tick(level, this);
+        }
+        if (tickCount % 20 == 0 && maturity >= 4) {
+            if (getTarget() == null) {
+                // A nose for the living: prey within twelve blocks, seen or not.
+                net.minecraft.world.entity.player.Player prey = level.getNearestPlayer(this, 12);
+                if (prey != null && !prey.isCreative() && !prey.isSpectator()) setTarget(prey);
+            }
+            if (maturity >= 5 && !isOnFire() && getHealth() < getMaxHealth() && !com.bromax.pestilence.world.Tracker.inBrazier(level, blockPosition())) heal(0.5f);
         }
     }
 

@@ -42,6 +42,24 @@ public abstract class PlagueBoss extends HeraldMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         bar.setProgress(getHealth() / getMaxHealth());
+        // Bosses knit themselves back together, never while burning or in herb smoke. Green motes show it.
+        if (tickCount % 20 == 0 && level() instanceof ServerLevel level && !isOnFire() && getHealth() < getMaxHealth()
+                && !com.bromax.pestilence.world.Tracker.inBrazier(level, blockPosition())) {
+            double regen = com.bromax.pestilence.DangerConfig.REGEN_BOSS.get();
+            if (regen > 0) {
+                heal((float) regen);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() * 0.7, getZ(), 2,
+                        getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0);
+            }
+        }
+    }
+
+    /** No single blow takes more than 1/N of a boss's health (DangerConfig.MIN_HITS). */
+    @Override
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        int minHits = com.bromax.pestilence.DangerConfig.MIN_HITS.get();
+        if (minHits > 0 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) amount = Math.min(amount, getMaxHealth() / minHits);
+        return super.hurt(source, amount);
     }
 
     @Override
@@ -66,6 +84,7 @@ public abstract class PlagueBoss extends HeraldMob {
         super.die(source);
         if (source.getEntity() instanceof net.minecraft.world.entity.player.Player killer) {
             com.bromax.pestilence.disease.Consecration.deed(killer, com.bromax.pestilence.disease.Consecration.BOSS);
+            com.bromax.pestilence.world.Omens.provoke(killer.getServer(), blockPosition());
         }
         if (level() instanceof ServerLevel level && !isRemoved()) {
             PestilenceData.get(level.getServer()).fall(level.getServer(), phasesBroken());

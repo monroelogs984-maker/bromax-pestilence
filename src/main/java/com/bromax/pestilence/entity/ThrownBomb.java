@@ -43,13 +43,33 @@ public class ThrownBomb extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!(level() instanceof ServerLevel level)) return;
-        if (getItem().is(ModRegistry.FUMIGATION_BOMB.get())) {
+        if (getItem().is(com.bromax.pestilence.GearRegistry.HALLOWED_WATER.get())) {
+            hallowedWater(level);
+        } else if (getItem().is(ModRegistry.FUMIGATION_BOMB.get())) {
             FumigationCloud.spawn(level, getX(), getY(), getZ());
             level.playSound(null, blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1f, 0.6f);
         } else {
             quicklime(level);
         }
         discard();
+    }
+
+    /**
+     * Hallowed Water: a splash of quicklimed holy water. Within three blocks it heals blight, strips
+     * what Forms have hardened against, burns the plague's creatures (6) and Death-Knells (8).
+     */
+    private void hallowedWater(ServerLevel level) {
+        BlockPos c = blockPosition();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-3, -2, -3), c.offset(3, 2, 3))) Blight.heal(level, p);
+        AABB area = new AABB(c).inflate(3);
+        level.getEntitiesOfClass(VerminCloud.class, area).forEach(VerminCloud::discard);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area, com.bromax.pestilence.world.SpawnBudget::isPlagueMob)) {
+            if (e instanceof com.bromax.pestilence.entity.form.FormMob form) form.stripHardening();
+            e.hurt(damageSources().thrown(this, getOwner()), e instanceof com.bromax.pestilence.entity.DeathKnell ? 8f : 6f);
+        }
+        level.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.3, getZ(), 60, 1.5, 0.3, 1.5, 0.1);
+        level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.5, getZ(), 20, 1.2, 0.6, 1.2, 0.02);
+        level.playSound(null, c, SoundEvents.SPLASH_POTION_BREAK, SoundSource.PLAYERS, 1.2f, 0.8f);
     }
 
     private void quicklime(ServerLevel level) {

@@ -58,6 +58,7 @@ public final class ClientSetup {
         geo(event, ModRegistry.GRAVEWARDEN.get(), "gravewarden", 1.3f);
         geo(event, ModRegistry.PALE_RIDER.get(), "pale_rider", 1.1f);
         geo(event, ModRegistry.BLACK_BLOOM.get(), "black_bloom", 1.8f);
+        event.registerEntityRenderer(com.bromax.pestilence.DangerRegistry.DEATH_KNELL.get(), PlagueRenderers.Knell::new);
         event.registerEntityRenderer(ModRegistry.MIASMA_WRAITH.get(), PlagueRenderers.Wraith::new);
         event.registerEntityRenderer(ModRegistry.MIASMA_CLOT.get(), PlagueRenderers.Clot::new);
         event.registerEntityRenderer(ModRegistry.GNAWING_MASS.get(), ctx -> new PlagueRenderers.Form<>(ctx, "gnawing_mass", 1f));
@@ -125,6 +126,28 @@ public final class ClientSetup {
                     return renderer;
                 }
             }, garb.get());
+        }
+        // Hallowed plate and Blightborn: one model per set, as with the garb.
+        armourSet(event, "armor/hallowed", com.bromax.pestilence.GearRegistry.HALLOWED_SALLET, com.bromax.pestilence.GearRegistry.HALLOWED_BRIGANDINE,
+                com.bromax.pestilence.GearRegistry.HALLOWED_CUISSES, com.bromax.pestilence.GearRegistry.HALLOWED_SABATONS);
+        armourSet(event, "armor/blightborn", com.bromax.pestilence.GearRegistry.BLIGHTBORN_COWL, com.bromax.pestilence.GearRegistry.BLIGHTBORN_HUSK,
+                com.bromax.pestilence.GearRegistry.BLIGHTBORN_GREAVES, com.bromax.pestilence.GearRegistry.BLIGHTBORN_TREADS);
+    }
+
+    @SafeVarargs
+    private static void armourSet(RegisterClientExtensionsEvent event, String model, java.util.function.Supplier<? extends net.minecraft.world.item.Item>... pieces) {
+        for (var piece : pieces) {
+            event.registerItem(new IClientItemExtensions() {
+                private GeoArmorRenderer<?> renderer;
+
+                @Override
+                @SuppressWarnings({"unchecked", "rawtypes"})
+                public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
+                    if (renderer == null) renderer = new GeoArmorRenderer(new DefaultedItemGeoModel(Pestilence.id(model)));
+                    renderer.prepForRender(entity, stack, slot, original);
+                    return renderer;
+                }
+            }, piece.get());
         }
     }
 }

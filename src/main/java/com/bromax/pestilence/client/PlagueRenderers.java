@@ -65,6 +65,21 @@ public final class PlagueRenderers {
         }
     }
 
+    /** A Death-Knell: drawn larger with each stage. */
+    public static class Knell extends GeoEntityRenderer<com.bromax.pestilence.entity.DeathKnell> {
+        public Knell(EntityRendererProvider.Context ctx) {
+            super(ctx, new DefaultedEntityGeoModel<>(Pestilence.id("death_knell"), false));
+        }
+
+        @Override
+        public void render(com.bromax.pestilence.entity.DeathKnell knell, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+            float s = knell.stageScale();
+            withScale(s);
+            shadowRadius = 0.5f * s;
+            super.render(knell, yaw, partialTick, pose, buffers, light);
+        }
+    }
+
     /** A Miasma Clot: see-through fog, drawn bigger with each thing it has taken in. */
     public static class Clot extends GeoEntityRenderer<com.bromax.pestilence.entity.form.MiasmaClot> {
         public Clot(EntityRendererProvider.Context ctx) {
