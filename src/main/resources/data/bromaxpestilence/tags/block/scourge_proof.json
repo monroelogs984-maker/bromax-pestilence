@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:beds",
+    "minecraft:bell",
+    "bromaxpestilence:votive_shrine",
+    "bromaxpestilence:watch_ledger",
+    "bromaxpestilence:plague_cross",
+    "bromaxpestilence:pyre",
+    "bromaxpestilence:herb_brazier",
+    "bromaxpestilence:crypt_seal"
+  ]
+}

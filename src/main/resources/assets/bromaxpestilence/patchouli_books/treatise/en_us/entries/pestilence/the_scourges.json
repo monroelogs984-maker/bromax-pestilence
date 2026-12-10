@@ -1,0 +1,78 @@
+{
+  "name": "The Scourges",
+  "icon": "bromaxpestilence:mould_colossus_spawn_egg",
+  "category": "bromaxpestilence:enemies",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A Pestilent Form that goes on killing does not stop growing. It churns for six seconds, loudly, and $(l)ascends$() into a $(l)Scourge$(). From the $(l)Black Death$(), one may also rise at night from the heart of a Plague Zone.$(br2)They are rare: never more than two in the world, never close together. When one comes, you will be told."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "What they are",
+      "text": "Huge, fast for their size, and they hit hard enough to end you in two or three blows. They break through glass, wood and stone, but nothing harder: $(l)deepslate, iron and obsidian$() hold. They never touch chests, and never anything inside a lit $(l)Herb Brazier$()'s circle.$(br2)Each needs at least ten blows to bring down, and knits itself back together unless it is burning or in smoke."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Reading them",
+      "text": "Every great blow is shown before it lands: arms raised, a ring on the ground, a crouch, a scrape, a bell lifted. Watch for it and move.$(br2)Fire strips what a Scourge has hardened against, as it does a Form's. Burned on a pyre, its remains drive the Pestilence back hard."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:stiltshade",
+      "name": "Stiltshade",
+      "scale": 0.35,
+      "text": "Of the Choking Shade. Five blocks tall on stilts. It raises both arms, then sweeps five blocks around it. Get under a roof: it can't follow."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:carrion_shroud",
+      "name": "Carrion Shroud",
+      "scale": 0.4,
+      "text": "Of the Choking Shade. Circles high and drops miasma. It shrieks and hangs before it dives; a dive that lands lifts you up. Sneak or strike it to get free."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:cinderhound",
+      "name": "Cinderhound",
+      "scale": 0.5,
+      "text": "Of the Blackened. The fastest of them, and it climbs walls. It crouches with flaring embers, then pounces and sets you alight. Fire makes it flinch away."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:ash_sower",
+      "name": "Ash Sower",
+      "scale": 0.4,
+      "text": "Of the Blackened. Keeps its distance and lobs soot bombs. A ring of embers marks where each will land. Close in on it."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:mould_colossus",
+      "name": "Mould Colossus",
+      "scale": 0.3,
+      "text": "Of the Mouldhusk. Slams the ground inside the ring it shows, hurls torn-up earth, and charges through walls. Slow to turn: get behind it."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:rotbell",
+      "name": "Rotbell",
+      "scale": 0.35,
+      "text": "Of the Mouldhusk. Lifts its bell and tolls: a shockwave that shatters glass, and every plague creature near it fights harder. Every second toll calls more. Kill it first."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:warren_titan",
+      "name": "Warren Titan",
+      "scale": 0.4,
+      "text": "Of the Gnawing Mass. Digs in and tunnels after you; churned earth shows where. A rumble and a ring mark where it will burst up. Keep moving."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:gnawing_ram",
+      "name": "Gnawing Ram",
+      "scale": 0.45,
+      "text": "Of the Gnawing Mass. Scrapes the ground, then charges up to thirty blocks through walls. Sidestep; if it runs into something it can't break, it is stunned and soft."
+    }
+  ]
+}

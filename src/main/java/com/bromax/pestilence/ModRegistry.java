@@ -433,6 +433,7 @@ public final class ModRegistry {
     static void register(IEventBus bus) {
         DangerRegistry.init();
         GearRegistry.init();
+        ScourgeRegistry.init();
         EFFECTS.register(bus);
         PARTICLES.register(bus);
         ENTITIES.register(bus);
@@ -488,6 +489,7 @@ public final class ModRegistry {
         event.put(BLACK_BLOOM.get(), com.bromax.pestilence.entity.boss.BlackBloom.createAttributes().build());
         event.put(DangerRegistry.DEATH_KNELL.get(), com.bromax.pestilence.entity.DeathKnell.createAttributes().build());
         GearRegistry.attributes(event);
+        ScourgeRegistry.attributes(event);
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

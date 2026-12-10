@@ -127,8 +127,8 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
         tier = Math.max(LESSER, Math.min(PESTILENT, tier));
         float fraction = getHealth() / Math.max(1f, getMaxHealth());
         entityData.set(TIER, tier);
-        double hp = tier == LESSER ? 0 : tier == GREATER ? 0.6 : 1.4;
-        double dmg = tier == LESSER ? 0 : tier == GREATER ? 0.3 : 0.7;
+        double hp = tierBonus() ? (tier == LESSER ? 0 : tier == GREATER ? 0.6 : 1.4) : 0;
+        double dmg = tierBonus() ? (tier == LESSER ? 0 : tier == GREATER ? 0.3 : 0.7) : 0;
         var health = getAttribute(Attributes.MAX_HEALTH);
         var damage = getAttribute(Attributes.ATTACK_DAMAGE);
         if (health != null) {
@@ -142,6 +142,11 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
         setHealth(getMaxHealth() * fraction);
         refreshDimensions();
         updateBar();
+    }
+
+    /** Whether growing a tier raises health and damage (Scourges come full-grown and don't). */
+    protected boolean tierBonus() {
+        return true;
     }
 
     public float tierScale() {
@@ -177,10 +182,24 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
         return nextTier == GREATER ? Phase.BLACK_DEATH : Phase.DANSE_MACABRE;
     }
 
+    public int kills() {
+        return kills;
+    }
+
     /** Called when it kills something; may begin to grow. */
     public void noteKill() {
         kills++;
-        if (tier() >= PESTILENT || isChurning() || !(level() instanceof ServerLevel level)) return;
+        if (isChurning() || !(level() instanceof ServerLevel level)) return;
+        if (tier() >= PESTILENT) {
+            // A Pestilent Form that keeps killing ascends into a Scourge (rare, capped, phase-gated)
+            if (com.bromax.pestilence.world.Scourges.canAscend(level, this, kills)) {
+                ascending = true;
+                entityData.set(CHURN, CHURN_TICKS * 2);
+                level.playSound(null, blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 3f, 0.4f);
+                announce(level, Component.translatable("message.bromaxpestilence.scourge_ascending", getDisplayName()).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+            }
+            return;
+        }
         int need = tier() == LESSER ? PestConfig.GREATER_KILLS.get() : PestConfig.PESTILENT_KILLS.get();
         if (kills >= need && PestilenceData.phase(level) >= phaseFor(tier() + 1)) {
             entityData.set(CHURN, CHURN_TICKS);
@@ -188,7 +207,14 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
         }
     }
 
+    private boolean ascending;
+
     private void finishGrowing(ServerLevel level) {
+        if (ascending) {
+            ascending = false;
+            com.bromax.pestilence.world.Scourges.ascend(level, this);
+            return;
+        }
         Component before = getDisplayName();
         setTier(tier() + 1);
         kills = 0;
@@ -218,7 +244,7 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
     }
 
     /** Fire, lightning, consecrated and hallowed steel, and hallowed quarrels strip what it has learned. */
-    private static boolean strips(DamageSource source) {
+    public static boolean strips(DamageSource source) {
         if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_LIGHTNING)) return true;
         if (source.getDirectEntity() != null && source.getDirectEntity().getPersistentData().getBoolean(com.bromax.pestilence.gear.HallowedQuarrelItem.TAG)) return true;
         return source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker
@@ -280,7 +306,7 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
                 }
             }
         }
-        int minHits = com.bromax.pestilence.DangerConfig.MIN_HITS.get();
+        int minHits = minHits();
         if (tier() >= PESTILENT && minHits > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             amount = Math.min(amount, getMaxHealth() / minHits);
         }
@@ -293,6 +319,16 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
             }
         }
         return hurt;
+    }
+
+    /** Hits it always takes to kill, once Pestilent (0: no floor). */
+    protected int minHits() {
+        return com.bromax.pestilence.DangerConfig.MIN_HITS.get();
+    }
+
+    /** Health per second it knits back (Greater and up), never while burning or in smoke. */
+    protected double regenPerSecond() {
+        return tier() >= PESTILENT ? com.bromax.pestilence.DangerConfig.REGEN_PESTILENT.get() : com.bromax.pestilence.DangerConfig.REGEN_GREATER.get();
     }
 
     /** Hook for form-specific reactions to being hurt. */
@@ -315,8 +351,13 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
                 Plague.addPoints(this, PestConfig.POINTS_FORM_KILLED.get() * tier());
                 com.bromax.pestilence.world.Omens.provoke(level.getServer(), blockPosition());
             }
-            spawnAtLocation(new net.minecraft.world.item.ItemStack(com.bromax.pestilence.DangerRegistry.FORM_REMAINS.get(), tier()));
+            dropRemains(level, source);
         }
+    }
+
+    /** What it leaves behind (burned on a pyre, Form Remains lower the Pestilence). */
+    protected void dropRemains(ServerLevel level, DamageSource source) {
+        spawnAtLocation(new net.minecraft.world.item.ItemStack(com.bromax.pestilence.DangerRegistry.FORM_REMAINS.get(), tier()));
     }
 
     // ---- ticking -----------------------------------------------------------------------------
@@ -346,7 +387,7 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
                 hurt(damageSources().magic(), 2f);
             } else if (tier() >= GREATER && !isOnFire() && getHealth() < getMaxHealth()) {
                 // Greater and Pestilent Forms knit themselves back together; fire and smoke stop it. Green motes show it.
-                double regen = tier() >= PESTILENT ? com.bromax.pestilence.DangerConfig.REGEN_PESTILENT.get() : com.bromax.pestilence.DangerConfig.REGEN_GREATER.get();
+                double regen = regenPerSecond();
                 if (regen > 0) {
                     heal((float) regen);
                     level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() * 0.7, getZ(), 2, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0);
@@ -410,10 +451,14 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
 
     // ---- boss bar for the Pestilent tier -------------------------------------------------------
 
-    private void updateBar() {
+    protected BossEvent.BossBarColor barColor() {
+        return BossEvent.BossBarColor.GREEN;
+    }
+
+    protected void updateBar() {
         if (level().isClientSide) return;
         if (tier() >= PESTILENT && bar == null) {
-            bar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_6);
+            bar = new ServerBossEvent(getDisplayName(), barColor(), BossEvent.BossBarOverlay.NOTCHED_6);
         } else if (bar != null) {
             bar.setName(getDisplayName());
         }
@@ -439,6 +484,7 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
         tag.putInt("Tier", tier());
         tag.putInt("Kills", kills);
         tag.putBoolean("CalledForHelp", calledForHelp);
+        tag.putBoolean("Ascending", ascending);
     }
 
     @Override
@@ -447,6 +493,7 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
         if (tag.contains("Tier")) setTier(tag.getInt("Tier"));
         kills = tag.getInt("Kills");
         calledForHelp = tag.getBoolean("CalledForHelp");
+        ascending = tag.getBoolean("Ascending");
     }
 
     // ---- sounds and animation ------------------------------------------------------------------

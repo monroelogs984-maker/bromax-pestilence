@@ -149,3 +149,33 @@ Lines (the nearest nest picks; the Rot takes 40% from phase 7):
 
 Points: coalesce +5, Form born +15, grows +20, killed by a player -10 x tier. Art: `tools/forms_assets.py`
 (separate from gen_assets so nothing else is rebuilt). Book: The Forms (Enemies).
+
+## Scourges (0.11, 2026-12-10)
+
+Glenn: "a little more of a sweaty experience": huge, block-breaking, high-damage, rare elites that are evolved
+pestilent forms, after SRP's Pure/Preeminent tier (Longarms-style striders, Overlord-style brutes, burrowers).
+Still the Forms tone rule (rats, rags, soot, fog, mould) and every big attack is telegraphed.
+
+- **Where from:** a Pestilent Form with `ascendKills` (20) more kills churns 6 s (announced) and becomes one of
+  its line's two Scourges; or, from `minPhase` (6), at night a player in a Plague Zone core has `zoneChance`
+  (0.03) per `checkTicks` (600) that one rises 24-36 blocks away. World cap `maxLoaded` 2, `spacing` 128.
+- **Shared:** a Pestilent FormMob underneath (hardening, nest calls, red boss bar, fire strips), `minHits` 10,
+  `regen` 3 HP/s (not burning or in smoke), damage/health multipliers, drops 6 Form Remains + 3-5 Ichor,
+  `pointsKilled` -40. Base code `entity/scourge/ScourgeMob` (synced action + wind-up animation per attack),
+  spawning and break rules `world/Scourges`, config section `scourges` in the dangers toml.
+- **Breaking** (Glenn: stop at stone hardness): `maxHardness` 2.0 = stone, cobble, bricks, wood; never
+  block entities, `#bromaxpestilence:scourge_proof`, unbreakable blocks, or inside a lit brazier's circle;
+  needs mobGriefing. With no path to its target a Scourge walks straight at it and breaks through.
+
+| Scourge | Line | Size (w x h) | HP / armour | Signature (base damage) | Breaks |
+|---|---|---|---|---|---|
+| Stiltshade | Choking Shade | 1.4 x 5.0 | 220 / 6 | 0.8 s arm raise, 5.5-block 150° sweep (20); steps 2 high | light |
+| Carrion Shroud | Choking Shade | 2.6 x 1.4 | 160 / 4 | circles, drops miasma; 1.1 s shriek, dive (16) + lift ~8 blocks; sneak or a 3+ hit frees you | light |
+| Cinderhound | Blackened | 1.6 x 1.8 | 180 / 8 | fastest, climbs walls; 0.7 s crouch, 16-block pounce (20 + fire); flees briefly when set alight | wood |
+| Ash Sower | Blackened | 1.2 x 3.4 | 180 / 6 | keeps 8-16 away, soot bombs (14) with an ember landing ring, craters soil; censer swing up close | wood / soil |
+| Mould Colossus | Mouldhusk | 2.0 x 4.4 | 360 / 12 | 1 s ring-marked slam (26); tears up and hurls a block (18); short wall-breaking charge (22) | heavy |
+| Rotbell | Mouldhusk | 1.6 x 3.6 | 280 / 10 | 1.25 s bell lift, toll: 6-block shockwave (12) shatters glass, buffs plague mobs, every 2nd toll calls 3 | heavy |
+| Warren Titan | Gnawing Mass | 2.2 x 2.6 | 300 / 10 | burrows (only blasts hurt it), churned-earth trail, 1.6 s rumble ring, erupts (24) + 2 rats | heavy |
+| Gnawing Ram | Gnawing Mass | 2.0 x 2.2 | 260 / 14 | 1.1 s scrape, 30-block charge through walls (28); hitting an unbreakable block stuns it 3 s (x1.5 damage taken) | heavy |
+
+Art: `tools/scourge_assets.py` (drawn at real size, 16 px = 1 block). Book: The Scourges (Enemies). Tests: 5 GameTests.

@@ -30,6 +30,11 @@ import net.minecraft.world.entity.Entity;
 public final class ClientSetup {
     private ClientSetup() {}
 
+    private static <T extends com.bromax.pestilence.entity.scourge.ScourgeMob> void scourge(EntityRenderersEvent.RegisterRenderers event,
+            net.minecraft.world.entity.EntityType<T> type, String model, float scale) {
+        event.registerEntityRenderer(type, ctx -> new PlagueRenderers.Scourge<>(ctx, model, scale));
+    }
+
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         geo(event, ModRegistry.PLAGUE_RAT.get(), "plague_rat", 1f);
@@ -78,6 +83,16 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModRegistry.FLEA_CLOUD.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModRegistry.FUMIGATION_CLOUD.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModRegistry.PLAGUE_BOMB.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.STILTSHADE.get(), "stiltshade", 1f);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.CARRION_SHROUD.get(), "carrion_shroud", 1f);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.CINDERHOUND.get(), "cinderhound", 1f);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.ASH_SOWER.get(), "ash_sower", 1f);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.MOULD_COLOSSUS.get(), "mould_colossus", 1f);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.ROTBELL.get(), "rotbell", 1f);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.WARREN_TITAN.get(), "warren_titan", 1f);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.GNAWING_RAM.get(), "gnawing_ram", 1f);
+        event.registerEntityRenderer(com.bromax.pestilence.ScourgeRegistry.SOOT_BOMB.get(), ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.6f, true));
+        event.registerEntityRenderer(com.bromax.pestilence.ScourgeRegistry.HURLED_EARTH.get(), ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 3.0f, false));
         event.registerEntityRenderer(ModRegistry.FLY_SWARM.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModRegistry.CORPSE.get(), CorpseRenderer::new);
         event.registerEntityRenderer(ModRegistry.MIASMA_CLOUD.get(), NoopRenderer::new);

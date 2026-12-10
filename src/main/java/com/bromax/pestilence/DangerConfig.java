@@ -98,6 +98,22 @@ public final class DangerConfig {
     public static final ModConfigSpec.DoubleValue TAINT_CHANCE;
     public static final ModConfigSpec.DoubleValue HERALD_EXHAUSTION;
 
+    // scourges
+    public static final ModConfigSpec.BooleanValue SCOURGES;
+    public static final ModConfigSpec.IntValue SCOURGE_PHASE;
+    public static final ModConfigSpec.IntValue SCOURGE_ASCEND_KILLS;
+    public static final ModConfigSpec.DoubleValue SCOURGE_ZONE_CHANCE;
+    public static final ModConfigSpec.IntValue SCOURGE_CHECK_TICKS;
+    public static final ModConfigSpec.IntValue SCOURGE_MAX_LOADED;
+    public static final ModConfigSpec.IntValue SCOURGE_SPACING;
+    public static final ModConfigSpec.BooleanValue SCOURGE_BREAK_BLOCKS;
+    public static final ModConfigSpec.DoubleValue SCOURGE_MAX_HARDNESS;
+    public static final ModConfigSpec.IntValue SCOURGE_MIN_HITS;
+    public static final ModConfigSpec.DoubleValue SCOURGE_REGEN;
+    public static final ModConfigSpec.DoubleValue SCOURGE_DAMAGE;
+    public static final ModConfigSpec.DoubleValue SCOURGE_HEALTH;
+    public static final ModConfigSpec.DoubleValue POINTS_SCOURGE_KILLED;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
@@ -227,6 +243,29 @@ public final class DangerConfig {
         CORROSION = b.comment("Durability each armour piece loses to a Blackened or Mouldhusk blow (times the Form's tier).").defineInRange("corrosion", 3, 0, 100);
         TAINT_CHANCE = b.comment("Chance an Afflicted blow spoils 1 to 3 food items you carry.").defineInRange("taintChance", 0.15, 0.0, 1.0);
         HERALD_EXHAUSTION = b.comment("Exhaustion a Herald's blow adds (4 = one food point).").defineInRange("heraldExhaustion", 4.0, 0.0, 40.0);
+        b.pop();
+
+        b.push("scourges");
+        SCOURGES = b.comment("Scourges: eight huge, fast, block-breaking elites that Pestilent Forms ascend into, or that rise at night in the core of a Plague Zone.")
+                .define("enabled", true);
+        SCOURGE_PHASE = b.comment("Phase from which Scourges can appear.").defineInRange("minPhase", 6, 0, 9);
+        SCOURGE_ASCEND_KILLS = b.comment("Kills a Pestilent Form needs (after growing Pestilent) to ascend. 0 turns ascension off.")
+                .defineInRange("ascendKills", 20, 0, 1000);
+        SCOURGE_ZONE_CHANCE = b.comment("Chance per check that a Scourge rises near a player standing in a Plague Zone core at night. 0 turns zone spawns off.")
+                .defineInRange("zoneChance", 0.03, 0.0, 1.0);
+        SCOURGE_CHECK_TICKS = b.comment("Ticks between those checks.").defineInRange("checkTicks", 600, 20, 72000);
+        SCOURGE_MAX_LOADED = b.comment("Most Scourges loaded in a world at once.").defineInRange("maxLoaded", 2, 0, 50);
+        SCOURGE_SPACING = b.comment("No new Scourge within this many blocks of another.").defineInRange("spacing", 128, 0, 1024);
+        SCOURGE_BREAK_BLOCKS = b.comment("Scourges break blocks in their way (also needs the mobGriefing game rule). Never containers or anything with a block entity,",
+                        "never inside a lit Herb Brazier's circle, never blocks tagged bromaxpestilence:scourge_proof.")
+                .define("breakBlocks", true);
+        SCOURGE_MAX_HARDNESS = b.comment("Hardest block a Scourge can break. 2.0 = stone, cobblestone, bricks and wood; not deepslate, ores, iron or obsidian.")
+                .defineInRange("maxHardness", 2.0, 0.0, 50.0);
+        SCOURGE_MIN_HITS = b.comment("A Scourge takes at most 1/N of its max health from one hit. 0 turns it off.").defineInRange("minHits", 10, 0, 100);
+        SCOURGE_REGEN = b.comment("Health per second a Scourge regains. Never while burning or in smoke.").defineInRange("regen", 3.0, 0.0, 50.0);
+        SCOURGE_DAMAGE = b.comment("Multiplies every Scourge's damage.").defineInRange("damageMultiplier", 1.0, 0.1, 10.0);
+        SCOURGE_HEALTH = b.comment("Multiplies every Scourge's health.").defineInRange("healthMultiplier", 1.0, 0.1, 10.0);
+        POINTS_SCOURGE_KILLED = b.comment("Plague Points when a player kills a Scourge.").defineInRange("pointsKilled", -40.0, -1000.0, 1000.0);
         b.pop();
 
         SPEC = b.build();

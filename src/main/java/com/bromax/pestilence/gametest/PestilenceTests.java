@@ -1,5 +1,6 @@
 package com.bromax.pestilence.gametest;
 
+import com.bromax.pestilence.DangerConfig;
 import com.bromax.pestilence.ModRegistry;
 import com.bromax.pestilence.PestConfig;
 import com.bromax.pestilence.Pestilence;
@@ -70,7 +71,7 @@ public final class PestilenceTests {
         PestilenceData data = PestilenceData.get(server);
         if (data.blackblight()) data.cleanse(server);
         data.resume();
-        data.set(server, PestilenceData.threshold(phase));
+        data.force(server, PestilenceData.threshold(phase));
     }
 
     @SuppressWarnings("unchecked")
@@ -149,7 +150,7 @@ public final class PestilenceTests {
     public static void phaseThresholds(GameTestHelper h) {
         reset(h, 0);
         for (int phase = 0; phase <= 8; phase++) {
-            data(h).set(h.getLevel().getServer(), PestilenceData.threshold(phase));
+            data(h).force(h.getLevel().getServer(), PestilenceData.threshold(phase));
             h.assertTrue(data(h).phase() == phase, "points at threshold(" + phase + ") gave phase " + data(h).phase());
         }
         h.succeed();
@@ -160,10 +161,10 @@ public final class PestilenceTests {
         reset(h, 0);
         MinecraftServer server = h.getLevel().getServer();
         data(h).halt(server, 3);
-        data(h).set(server, PestilenceData.threshold(6));
+        data(h).force(server, PestilenceData.threshold(6));
         h.assertTrue(data(h).phase() == 3, "halted at 3 but phase is " + data(h).phase());
         data(h).resume();
-        data(h).set(server, PestilenceData.threshold(6));
+        data(h).force(server, PestilenceData.threshold(6));
         h.assertTrue(data(h).phase() == 6, "resumed but phase is " + data(h).phase());
         h.succeed();
     }
@@ -226,7 +227,7 @@ public final class PestilenceTests {
         reset(h, 0);
         var cow = spawn(h, EntityType.COW, 4, 4);
         h.assertFalse(Plague.canCatch(cow), "a cow could catch the plague in phase 0");
-        data(h).set(h.getLevel().getServer(), PestilenceData.threshold(2));
+        data(h).force(h.getLevel().getServer(), PestilenceData.threshold(2));
         h.assertTrue(Plague.canCatch(cow), "a cow could not catch the plague in the Murrain");
         h.succeed();
     }
@@ -429,7 +430,7 @@ public final class PestilenceTests {
     public static void paleRiderDeathEndsThePestilence(GameTestHelper h) {
         reset(h, 8);
         var rider = spawn(h, ModRegistry.PALE_RIDER.get(), 8, 8);
-        rider.hurt(h.getLevel().damageSources().magic(), Float.MAX_VALUE);
+        rider.kill();   // bosses take a minimum number of hits (0.11), so no single blow can do it
         h.succeedWhen(() -> h.assertTrue(data(h).phase() == 0, "killing the Pale Rider left phase " + data(h).phase()));
     }
 
@@ -437,7 +438,7 @@ public final class PestilenceTests {
     public static void ratKingDeathDropsTwoPhases(GameTestHelper h) {
         reset(h, 6);
         var king = spawn(h, ModRegistry.RAT_KING.get(), 8, 8);
-        king.hurt(h.getLevel().damageSources().magic(), Float.MAX_VALUE);
+        king.kill();
         h.succeedWhen(() -> h.assertTrue(data(h).phase() == 4, "killing the Rat King at phase 6 left phase " + data(h).phase()));
     }
 
@@ -632,5 +633,109 @@ public final class PestilenceTests {
         ServerPlayer p = player(h, 6, 8);
         form.hurt(h.getLevel().damageSources().playerAttack(p), Float.MAX_VALUE);
         h.succeedWhen(() -> h.assertTrue(data(h).points() < before, "killing a Form did not lower the Pestilence"));
+    }
+
+    // ---- scourges ------------------------------------------------------------------------------
+
+    @GameTest(template = ARENA, batch = "scourges_all", timeoutTicks = 80)
+    public static void allScourgesStandAndTakeTenHits(GameTestHelper h) {
+        reset(h, 7);
+        var types = com.bromax.pestilence.world.Scourges.ALL;
+        java.util.List<com.bromax.pestilence.entity.scourge.ScourgeMob> mobs = new java.util.ArrayList<>();
+        for (int i = 0; i < types.size(); i++) {
+            var mob = spawn(h, types.get(i).get(), 2 + (i % 4) * 4, 3 + (i / 4) * 8);
+            mob.setNoAi(true);
+            mobs.add(mob);
+        }
+        h.runAfterDelay(20, () -> {
+            for (var mob : mobs) {
+                h.assertTrue(mob.isAlive(), mob.getType().toShortString() + " did not survive 20 ticks");
+                h.assertTrue(mob.tier() == FormMob.PESTILENT, mob.getType().toShortString() + " is not full-grown");
+                float max = mob.getMaxHealth();
+                mob.invulnerableTime = 0;
+                mob.hurt(h.getLevel().damageSources().magic(), 100000f);
+                h.assertTrue(mob.getHealth() >= max * 0.89f, mob.getType().toShortString() + " lost more than a tenth to one hit: " + mob.getHealth() + "/" + max);
+            }
+            clean(h);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "scourge_breaks")
+    public static void scourgeBreakRules(GameTestHelper h) {
+        reset(h, 7);
+        var ram = spawn(h, com.bromax.pestilence.ScourgeRegistry.GNAWING_RAM.get(), 8, 8);
+        ram.setNoAi(true);
+        var level = h.getLevel();
+        java.util.function.BiFunction<net.minecraft.world.level.block.Block, Integer, Boolean> can = (block, x) -> {
+            BlockPos rel = new BlockPos(x, 2, 2);
+            h.setBlock(rel, block);
+            return com.bromax.pestilence.world.Scourges.breakable(level, ram, h.absolutePos(rel), com.bromax.pestilence.entity.scourge.ScourgeMob.Breaks.HEAVY);
+        };
+        h.assertTrue(can.apply(Blocks.STONE, 1), "it can't break stone");
+        h.assertTrue(can.apply(Blocks.COBBLESTONE, 2), "it can't break cobblestone");
+        h.assertTrue(can.apply(Blocks.OAK_PLANKS, 3), "it can't break planks");
+        h.assertTrue(!can.apply(Blocks.DEEPSLATE, 4), "it broke deepslate");
+        h.assertTrue(!can.apply(Blocks.OBSIDIAN, 5), "it broke obsidian");
+        h.assertTrue(!can.apply(Blocks.IRON_BLOCK, 6), "it broke iron");
+        h.assertTrue(!can.apply(Blocks.CHEST, 7), "it broke a chest");
+        h.assertTrue(!can.apply(Blocks.IRON_DOOR, 9), "it broke an iron door");
+        h.assertTrue(com.bromax.pestilence.world.Scourges.breakable(level, ram, h.absolutePos(new BlockPos(1, 2, 2)),
+                com.bromax.pestilence.entity.scourge.ScourgeMob.Breaks.LIGHT) == false, "LIGHT broke stone");
+        BlockPos brazier = h.absolutePos(new BlockPos(1, 1, 1));
+        com.bromax.pestilence.world.Tracker.setBrazier(level, brazier, true);
+        boolean spared = !com.bromax.pestilence.world.Scourges.breakable(level, ram, h.absolutePos(new BlockPos(1, 2, 2)),
+                com.bromax.pestilence.entity.scourge.ScourgeMob.Breaks.HEAVY);
+        com.bromax.pestilence.world.Tracker.setBrazier(level, brazier, false);
+        h.assertTrue(spared, "it broke stone inside a brazier's circle");
+        tweak(DangerConfig.SCOURGE_BREAK_BLOCKS, false);
+        h.assertTrue(!can.apply(Blocks.STONE, 10), "breakBlocks=false did not stop it");
+        clean(h);
+        h.succeed();
+    }
+
+    @GameTest(template = ARENA, batch = "scourge_ascends", timeoutTicks = 200)
+    public static void pestilentFormAscends(GameTestHelper h) {
+        reset(h, 7);
+        FormMob form = spawn(h, ModRegistry.MOULDHUSK.get(), 8, 8);
+        form.setTier(FormMob.PESTILENT);
+        for (int i = 0; i < DangerConfig.SCOURGE_ASCEND_KILLS.get(); i++) form.noteKill();
+        succeedThenClean(h, () -> {
+            h.assertTrue(!form.isAlive(), "the Mouldhusk is still there");
+            h.assertTrue(!all(h, com.bromax.pestilence.entity.scourge.MouldColossus.class).isEmpty()
+                    || !all(h, com.bromax.pestilence.entity.scourge.Rotbell.class).isEmpty(), "no Mould Colossus or Rotbell stands in its place");
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "scourge_no_early", timeoutTicks = 160)
+    public static void noAscensionBeforeScourgePhase(GameTestHelper h) {
+        reset(h, 5);
+        FormMob form = spawn(h, ModRegistry.BLACKENED.get(), 8, 8);
+        form.setTier(FormMob.PESTILENT);
+        form.setNoAi(true);
+        for (int i = 0; i < 40; i++) form.noteKill();
+        h.runAfterDelay(150, () -> {
+            h.assertTrue(form.isAlive() && all(h, com.bromax.pestilence.entity.scourge.ScourgeMob.class).isEmpty(), "a Scourge rose before its phase");
+            clean(h);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "scourge_wall", timeoutTicks = 400)
+    public static void ramBreaksThroughStoneWall(GameTestHelper h) {
+        reset(h, 7);
+        // a wall right across the arena: there is no way round, only through
+        for (int z = 0; z <= 15; z++) for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(8, y, z), Blocks.STONE);
+        var ram = spawn(h, com.bromax.pestilence.ScourgeRegistry.GNAWING_RAM.get(), 3, 8);
+        ServerPlayer p = player(h, 13, 8);
+        p.setInvulnerable(true);
+        ram.setTarget(p);
+        h.onEachTick(() -> ram.setTarget(p));
+        succeedThenClean(h, () -> {
+            boolean breached = false;
+            for (int z = 6; z <= 10; z++) if (h.getBlockState(new BlockPos(8, 1, z)).isAir()) breached = true;
+            h.assertTrue(breached, "the Gnawing Ram has not broken through the stone wall");
+            p.discard();
+        });
     }
 }

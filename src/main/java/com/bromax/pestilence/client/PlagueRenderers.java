@@ -65,6 +65,21 @@ public final class PlagueRenderers {
         }
     }
 
+    /** A Scourge: drawn at its own scale; the Warren Titan isn't drawn at all while dug in. */
+    public static class Scourge<T extends com.bromax.pestilence.entity.scourge.ScourgeMob> extends GeoEntityRenderer<T> {
+        public Scourge(EntityRendererProvider.Context ctx, String model, float scale) {
+            super(ctx, new DefaultedEntityGeoModel<>(Pestilence.id(model), true));
+            withScale(scale);
+            shadowRadius = 0.5f * scale;
+        }
+
+        @Override
+        public void render(T mob, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+            if (mob instanceof com.bromax.pestilence.entity.scourge.WarrenTitan titan && titan.isBurrowed()) return;
+            super.render(mob, yaw, partialTick, pose, buffers, light);
+        }
+    }
+
     /** A Death-Knell: drawn larger with each stage. */
     public static class Knell extends GeoEntityRenderer<com.bromax.pestilence.entity.DeathKnell> {
         public Knell(EntityRendererProvider.Context ctx) {
