@@ -208,3 +208,16 @@ The 0.11 WIP shipped with ~170 untranslated keys; all written. GameTests `everyt
 effects + tooltip keys) and `everyItemHasAPlaceInTheTab` (`TabOrder.ORDER`) now guard both. Spawn eggs carry their
 class: "(Ally/Vermin/Afflicted/Herald/Plague/Form/Scourge/Boss)". Bezoar Stone had no effect: now poison, wither,
 Rotting and Delirium wear off twice as fast.
+
+### Allies (2026-12-10, Glenn locked all 8)
+Class Ally (`entity/ally`, `world/Allies`, `AllyRegistry`; config `allies`, health/damage multipliers 1.0 = Vanilla+).
+Plague Doctor (existing); Watchman (village, phase 4+, 2 per village, 30 HP/5 dmg/6 armour, alarm on Herald/Knell/Scourge:
+bell + Glowing + chat, 60 s cooldown); Ratter (stray terrier in villages, tame with rat tails 1/3, hunts rats/swarms, digs
+burrows, rat tail when tame = growls toward nearest Rat Warren within 96); Searcher (village with a lit pyre within 24,
+phase 2+, ignites corpses, flees); Herbwife (trader, 2%/min, camps at night with a fuelled herb brazier she removes at
+dawn); Mendicant Friar (trader, phase 5+, 1%/min, blessing clears Dread/Delirium once per player per visit, lights one
+unlit Votive Shrine as a tallow votive); Lazaretto Nurse (lit herb brazier + 2 bed heads within 8 near a player; every
+10 s with supply: Regeneration I to hurt/sick players, a sick person a stage down; supply 8, max 32, dried herb +1,
+vinegar bandage +3); Hallowed Knight (Hallowed Votive lit at night, once per night per player, 40 HP/7 dmg/10 armour,
+hunts Heralds and Knells, follows the caller, leaves at dawn). Allies never catch the plague (`Plague.canCatch`).
+Spawns use open floor near the target height (works indoors). Models: tools/ally_assets.py.

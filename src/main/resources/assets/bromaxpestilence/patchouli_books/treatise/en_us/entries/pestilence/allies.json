@@ -1,0 +1,61 @@
+{
+  "name": "Allies",
+  "icon": "bromaxpestilence:watchman_spawn_egg",
+  "category": "bromaxpestilence:enemies",
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Not everyone has fled. Besides the $(l)Plague Doctor$(), seven kinds of people (and one dog) stand against the Pestilence. None of them catch it."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:watchman",
+      "name": "Watchman",
+      "scale": 0.6,
+      "text": "From the Outbreak, two keep each village. They fight the Afflicted and vermin, and ring the alarm when a Herald, Death-Knell or Scourge comes near: the threat glows for all to see."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:ratter",
+      "name": "Ratter",
+      "scale": 0.9,
+      "text": "Strays hang about villages. Tame one with rat tails. It hunts rats and swarms and digs out burrows; feed a tame one a rat tail and it growls toward the nearest Rat Warren."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:searcher",
+      "name": "Searcher",
+      "scale": 0.6,
+      "text": "Comes to a village where a pyre is burning. She finds the dead and sets them alight before they rise, and runs from any fight."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:herbwife",
+      "name": "Herbwife",
+      "scale": 0.6,
+      "text": "A wandering herbalist: herbs, dried herbs, votives, pomanders and braziers. At night she camps beside a lit herb brazier, a small safe circle."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:mendicant_friar",
+      "name": "Mendicant Friar",
+      "scale": 0.6,
+      "text": "Walks the roads from the Heralds phase, rarely. Speak to him and he lifts your Dread and Delirium. Sells Hallowed Water, quarrels and votives, and lights any unlit Votive Shrine he passes."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:lazaretto_nurse",
+      "name": "Lazaretto Nurse",
+      "scale": 0.6,
+      "text": "Light a herb brazier with two or more beds within 8 blocks and a nurse comes to keep it. She mends sick villagers and pets and gives resting players Regeneration, using up supplies: give her dried herbs or vinegar bandages."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:hallowed_knight",
+      "name": "Hallowed Knight",
+      "scale": 0.6,
+      "text": "Light a Hallowed Votive at a Votive Shrine by night and a knight answers, once a night. He hunts Heralds and Death-Knells around you until dawn, then departs."
+    }
+  ]
+}

@@ -884,4 +884,46 @@ public final class PestilenceTests {
         clean(h);
         h.succeed();
     }
+
+    // ---- allies -----------------------------------------------------------------------------------
+
+    @GameTest(template = ARENA, batch = "allies_stand", timeoutTicks = 60)
+    public static void alliesStandAndNeverCatchThePlague(GameTestHelper h) {
+        reset(h, 6);
+        var types = java.util.List.<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>>of(
+                com.bromax.pestilence.AllyRegistry.WATCHMAN.get(), com.bromax.pestilence.AllyRegistry.RATTER.get(), com.bromax.pestilence.AllyRegistry.SEARCHER.get(),
+                com.bromax.pestilence.AllyRegistry.HERBWIFE.get(), com.bromax.pestilence.AllyRegistry.MENDICANT_FRIAR.get(), com.bromax.pestilence.AllyRegistry.LAZARETTO_NURSE.get(),
+                com.bromax.pestilence.AllyRegistry.HALLOWED_KNIGHT.get());
+        java.util.List<net.minecraft.world.entity.Mob> mobs = new java.util.ArrayList<>();
+        for (int i = 0; i < types.size(); i++) mobs.add(h.spawn(types.get(i), new BlockPos(2 + (i % 4) * 4, 2, 3 + (i / 4) * 6)));
+        for (var m : mobs) {
+            h.assertFalse(com.bromax.pestilence.Plague.canCatch(m), m.getType().getDescriptionId() + " can catch the plague");
+            h.assertFalse(com.bromax.pestilence.Dangers.isPlague(m), m.getType().getDescriptionId() + " counts as a plague creature");
+        }
+        succeedThenClean(h, () -> mobs.forEach(m -> h.assertTrue(m.isAlive(), m.getType().getDescriptionId() + " died standing in the arena")));
+    }
+
+    @GameTest(template = ARENA, batch = "ratter_hunts", timeoutTicks = 300)
+    public static void ratterKillsRats(GameTestHelper h) {
+        reset(h, 2);
+        h.spawn(com.bromax.pestilence.AllyRegistry.RATTER.get(), new BlockPos(3, 2, 8));
+        var rat = h.spawn(com.bromax.pestilence.ModRegistry.PLAGUE_RAT.get(), new BlockPos(9, 2, 8));
+        h.succeedWhen(() -> h.assertFalse(rat.isAlive(), "the ratter has not killed the rat"));
+    }
+
+    @GameTest(template = ARENA, batch = "knight_once", timeoutTicks = 40)
+    public static void hallowedKnightAnswersOnceANight(GameTestHelper h) {
+        reset(h, 5);
+        h.getLevel().setDayTime(18000);
+        ServerPlayer p = player(h, 8, 8);
+        BlockPos shrine = h.absolutePos(new BlockPos(8, 2, 4));
+        com.bromax.pestilence.world.Allies.answerHallowedVotive(h.getLevel(), shrine, p);
+        com.bromax.pestilence.world.Allies.answerHallowedVotive(h.getLevel(), shrine, p);
+        int knights = all(h, com.bromax.pestilence.entity.ally.HallowedKnight.class).size();
+        h.getLevel().setDayTime(1000);
+        p.discard();
+        clean(h);
+        h.assertTrue(knights == 1, "expected one knight, got " + knights);
+        h.succeed();
+    }
 }

@@ -514,6 +514,7 @@ public final class Dangers {
         if (t % 20 == 0) Hunts.tick(level, player);
         com.bromax.pestilence.world.Scourges.tick(level, player);
         com.bromax.pestilence.world.Carts.tick(level, player);
+        com.bromax.pestilence.world.Allies.tick(level, player);
         if (t % 40 == 0 && DangerConfig.ZONES.get()) tickZone(level, player);
         if (t % 10 == 0 && Gear.wearing(player, GearRegistry.PILGRIMS_LANTERN.get())) reveal(level, player);
         if (t % 100 == 0 && Omens.active(level.getServer()) == Omens.Omen.FOOD_SOURS && !Gear.omenWarded(player)) {

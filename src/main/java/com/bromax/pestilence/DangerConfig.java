@@ -121,6 +121,15 @@ public final class DangerConfig {
     public static final ModConfigSpec.DoubleValue INFEST_VERMIN;
     public static final ModConfigSpec.DoubleValue INFEST_FUNGUS;
 
+    // allies
+    public static final ModConfigSpec.BooleanValue ALLIES;
+    public static final ModConfigSpec.DoubleValue ALLY_HEALTH;
+    public static final ModConfigSpec.DoubleValue ALLY_DAMAGE;
+    public static final ModConfigSpec.IntValue WATCHMAN_PHASE;
+    public static final ModConfigSpec.DoubleValue HERBWIFE_CHANCE;
+    public static final ModConfigSpec.IntValue FRIAR_PHASE;
+    public static final ModConfigSpec.DoubleValue FRIAR_CHANCE;
+
     // dead-carts
     public static final ModConfigSpec.BooleanValue CARTS;
     public static final ModConfigSpec.IntValue CART_PHASE;
@@ -296,6 +305,18 @@ public final class DangerConfig {
                 .defineInRange("verminChance", 0.08, 0.0, 1.0);
         INFEST_FUNGUS = b.comment("Chance per random tick that Plague Fungus sprouts on top of an infested block.")
                 .defineInRange("fungusChance", 0.04, 0.0, 1.0);
+        b.pop();
+
+        b.push("allies");
+        ALLIES = b.comment("Allies: Watchmen, Ratters, Searchers, the Herbwife, the Mendicant Friar, the Lazaretto Nurse and the Hallowed Knight.")
+                .define("enabled", true);
+        ALLY_HEALTH = b.comment("Multiplies allies' health. The defaults are Vanilla+; raise for a harsher pack where they need to keep up.")
+                .defineInRange("healthMultiplier", 1.0, 0.1, 10.0);
+        ALLY_DAMAGE = b.comment("Multiplies allies' damage (Watchman, Ratter, Hallowed Knight).").defineInRange("damageMultiplier", 1.0, 0.1, 10.0);
+        WATCHMAN_PHASE = b.comment("Phase from which Watchmen post themselves in villages.").defineInRange("watchmanPhase", 4, 0, 9);
+        HERBWIFE_CHANCE = b.comment("Chance per player per minute that the Herbwife wanders in.").defineInRange("herbwifeChance", 0.02, 0.0, 1.0);
+        FRIAR_PHASE = b.comment("Phase from which the Mendicant Friar walks the roads.").defineInRange("friarPhase", 5, 0, 9);
+        FRIAR_CHANCE = b.comment("Chance per player per minute that the Mendicant Friar wanders in.").defineInRange("friarChance", 0.01, 0.0, 1.0);
         b.pop();
 
         b.push("carts");

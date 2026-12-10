@@ -439,6 +439,7 @@ public final class ModRegistry {
         DangerRegistry.init();
         GearRegistry.init();
         ScourgeRegistry.init();
+        AllyRegistry.init();
         EFFECTS.register(bus);
         PARTICLES.register(bus);
         ENTITIES.register(bus);
@@ -495,6 +496,7 @@ public final class ModRegistry {
         event.put(DangerRegistry.DEATH_KNELL.get(), com.bromax.pestilence.entity.DeathKnell.createAttributes().build());
         GearRegistry.attributes(event);
         ScourgeRegistry.attributes(event);
+        AllyRegistry.attributes(event);
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

@@ -51,7 +51,7 @@ public final class Plague {
         if (!entity.isAlive() || entity.level().isClientSide) return false;
         if (isSick(entity) || entity.hasEffect(ModRegistry.IMMUNITY) || plaguebane(entity)) return false;
         if (entity instanceof Player p) return !p.isCreative() && !p.isSpectator();
-        if (entity instanceof PlagueDoctor) return false;
+        if (entity instanceof PlagueDoctor || entity instanceof com.bromax.pestilence.entity.ally.Ally) return false;
         if (entity instanceof AbstractVillager) return true;
         return (isHostAnimal(entity) || isPerson(entity) && AfflictedMob.formOf(entity.getType()) != null)
                 && PestilenceData.phase(entity.level()) >= Phase.MURRAIN;

@@ -61,6 +61,18 @@ public class VotiveShrineBlock extends Block {
         return SHAPE;
     }
 
+    /** Lights the shrine with a votive of this tier: the Pestilence stands still for a while. */
+    public void light(ServerLevel server, BlockPos pos, BlockState state, int tier) {
+        PestilenceData data = PestilenceData.get(server.getServer());
+        int minutes = DangerConfig.perPhaseInt(DangerConfig.VOTIVE_MINUTES.get(), tier);
+        long ticks = (long) (minutes * 1200L * Math.max(0.4, 1 - 0.06 * data.phase()));
+        data.still(server.getServer(), ticks, DangerConfig.VOTIVE_MAX_MINUTES.get() * 1200L);
+        server.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
+        server.scheduleTick(pos, this, (int) Math.min(Integer.MAX_VALUE, data.stilledFor(server.getServer())));
+        server.playSound(null, pos, SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 1.5f, 0.8f);
+        server.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.6f, 1.6f);
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(stack.getItem() instanceof VotiveItem votive)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -70,14 +82,8 @@ public class VotiveShrineBlock extends Block {
             return ItemInteractionResult.CONSUME;
         }
         PestilenceData data = PestilenceData.get(server.getServer());
-        int phase = data.phase();
-        int minutes = DangerConfig.perPhaseInt(DangerConfig.VOTIVE_MINUTES.get(), votive.tier());
-        long ticks = (long) (minutes * 1200L * Math.max(0.4, 1 - 0.06 * phase));
-        data.still(server.getServer(), ticks, DangerConfig.VOTIVE_MAX_MINUTES.get() * 1200L);
-        level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
-        level.scheduleTick(pos, this, (int) Math.min(Integer.MAX_VALUE, data.stilledFor(server.getServer())));
-        level.playSound(null, pos, SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 1.5f, 0.8f);
-        level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.6f, 1.6f);
+        light(server, pos, state, votive.tier());
+        if (votive.tier() >= 2 && player instanceof ServerPlayer caller) com.bromax.pestilence.world.Allies.answerHallowedVotive(server, pos, caller);
         stack.consume(1, player);
         player.displayClientMessage(Component.translatable("block." + Pestilence.MODID + ".votive_shrine.lit", data.stilledFor(server.getServer()) / 1200 + 1)
                 .withStyle(ChatFormatting.DARK_GREEN), true);
