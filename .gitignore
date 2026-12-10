@@ -4,3 +4,4 @@ runs/
 *.iml
 .idea/
 libs/
+__pycache__/
