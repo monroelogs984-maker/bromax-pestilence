@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "bromaxpestilence:block/infested_log_top",
+    "side": "bromaxpestilence:block/infested_log"
+  }
+}

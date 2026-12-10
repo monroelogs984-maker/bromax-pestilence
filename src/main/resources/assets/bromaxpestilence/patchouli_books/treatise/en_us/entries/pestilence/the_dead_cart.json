@@ -1,0 +1,19 @@
+{
+  "name": "The Dead-Cart",
+  "icon": "bromaxpestilence:plague_cart_spawn_egg",
+  "category": "bromaxpestilence:enemies",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "From the $(l)Outbreak$(), you may hear a handbell far off and be told which way: a $(l)dead-cart$() is on the road. Drawn by a sick horse, loaded with the shrouded dead, it makes for a spot near you. Two of the Afflicted walk with it.$(br2)If it arrives, it tips out its load and a young nest opens where it stood. It never stops within 32 blocks of a bed."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:plague_cart",
+      "name": "Dead-Cart",
+      "scale": 0.45,
+      "text": "Slow, and it halts every twenty blocks or so to ring. It never fights. Break it on the road and its dead go nowhere."
+    }
+  ]
+}

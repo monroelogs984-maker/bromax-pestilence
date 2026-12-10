@@ -3,6 +3,10 @@
     "bromaxpestilence:rat_warren",
     "bromaxpestilence:blighted_soil",
     "bromaxpestilence:plague_ash",
-    "bromaxpestilence:rat_burrow"
+    "bromaxpestilence:rat_burrow",
+    "bromaxpestilence:infested_dirt",
+    "bromaxpestilence:infested_sand",
+    "bromaxpestilence:infested_gravel",
+    "bromaxpestilence:infested_mud"
   ]
 }

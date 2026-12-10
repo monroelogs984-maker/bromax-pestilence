@@ -36,7 +36,7 @@ public class GnawingRam extends ScourgeMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return scourge(260, 0.27, 18, 14, 4).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_KNOCKBACK, 2.0);
+        return scourge(130, 0.27, 10, 8, 1).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_KNOCKBACK, 2.0);
     }
 
     @Override
@@ -84,7 +84,7 @@ public class GnawingRam extends ScourgeMob {
                 }
             }
             case CHARGE -> {
-                if (!rush(level, dir, 0.85, dmg(28), 3.0, hit)) {
+                if (!rush(level, dir, 0.85, dmg(16), 3.0, hit)) {
                     startAction(STUNNED, 60);
                     level.playSound(null, blockPosition(), SoundEvents.RAVAGER_STUNNED, SoundSource.HOSTILE, 3f, 0.6f);
                     return;

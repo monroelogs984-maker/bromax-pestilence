@@ -50,7 +50,7 @@ public class CarrionShroud extends ScourgeMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return scourge(160, 0.3, 16, 4, 0).add(Attributes.FLYING_SPEED, 1.0).add(Attributes.FOLLOW_RANGE, 56);
+        return scourge(90, 0.3, 10, 2, 0).add(Attributes.FLYING_SPEED, 1.0).add(Attributes.FOLLOW_RANGE, 56);
     }
 
     @Override
@@ -109,7 +109,7 @@ public class CarrionShroud extends ScourgeMob {
             case DIVE -> {
                 moveControl.setWantedPosition(diveAt.x, diveAt.y, diveAt.z, 2.6);
                 if (getBoundingBox().inflate(0.6).intersects(target.getBoundingBox())) {
-                    if (strike(level, target.position(), 1.5, 360, dmg(16), 0.2, 0, true) > 0 && canSnatch(target)) {
+                    if (strike(level, target.position(), 1.5, 360, dmg(10), 0.2, 0, true) > 0 && canSnatch(target)) {
                         target.startRiding(this, true);
                         startAction(CARRY, 34);
                         level.playSound(null, blockPosition(), SoundEvents.PHANTOM_BITE, SoundSource.HOSTILE, 2f, 0.5f);

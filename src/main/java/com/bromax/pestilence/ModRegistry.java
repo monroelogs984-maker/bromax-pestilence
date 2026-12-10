@@ -405,7 +405,12 @@ public final class ModRegistry {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("pestilence", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup." + MODID))
             .icon(() -> new ItemStack(PLAGUE_MASK.get()))
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(item -> out.accept(item.get())))
+            .displayItems((params, out) -> ITEMS.getEntries().stream()
+                    .sorted(java.util.Comparator.comparingInt(item -> {
+                        int i = TabOrder.ORDER.indexOf(item.getId().getPath());
+                        return i < 0 ? Integer.MAX_VALUE : i;
+                    }))
+                    .forEach(item -> out.accept(item.get())))
             .build());
 
     private ModRegistry() {}

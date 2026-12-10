@@ -68,6 +68,32 @@ public final class DangerRegistry {
     public static final DeferredBlock<com.bromax.pestilence.block.RatBurrowBlock> RAT_BURROW = BLOCKS.register("rat_burrow",
             () -> new com.bromax.pestilence.block.RatBurrowBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6f)
                     .sound(SoundType.ROOTED_DIRT)));
+    // Infestation: the plague in the ground (see world/Infestation).
+    public static final DeferredBlock<com.bromax.pestilence.block.InfestedBlock> INFESTED_DIRT = infested("infested_dirt", () -> net.minecraft.world.level.block.Blocks.DIRT, MapColor.TERRACOTTA_GRAY);
+    public static final DeferredBlock<com.bromax.pestilence.block.InfestedBlock> INFESTED_STONE = infested("infested_stone", () -> net.minecraft.world.level.block.Blocks.STONE, MapColor.TERRACOTTA_GRAY);
+    public static final DeferredBlock<com.bromax.pestilence.block.InfestedBlock> INFESTED_COBBLESTONE = infested("infested_cobblestone", () -> net.minecraft.world.level.block.Blocks.COBBLESTONE, MapColor.TERRACOTTA_GRAY);
+    public static final DeferredBlock<com.bromax.pestilence.block.InfestedBlock> INFESTED_SAND = infested("infested_sand", () -> net.minecraft.world.level.block.Blocks.SAND, MapColor.TERRACOTTA_GRAY);
+    public static final DeferredBlock<com.bromax.pestilence.block.InfestedBlock> INFESTED_GRAVEL = infested("infested_gravel", () -> net.minecraft.world.level.block.Blocks.GRAVEL, MapColor.TERRACOTTA_GRAY);
+    public static final DeferredBlock<com.bromax.pestilence.block.InfestedBlock> INFESTED_MUD = infested("infested_mud", () -> net.minecraft.world.level.block.Blocks.MUD, MapColor.TERRACOTTA_GRAY);
+    public static final DeferredBlock<com.bromax.pestilence.block.InfestedLogBlock> INFESTED_LOG = BLOCKS.register("infested_log",
+            () -> new com.bromax.pestilence.block.InfestedLogBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_LOG).mapColor(MapColor.TERRACOTTA_GRAY)));
+    public static final DeferredBlock<com.bromax.pestilence.block.PlagueFungusBlock> PLAGUE_FUNGUS = BLOCKS.register("plague_fungus",
+            () -> new com.bromax.pestilence.block.PlagueFungusBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).noCollission().instabreak()
+                    .sound(SoundType.FUNGUS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final DeferredItem<?> INFESTED_DIRT_ITEM = ITEMS.registerSimpleBlockItem(INFESTED_DIRT);
+    public static final DeferredItem<?> INFESTED_STONE_ITEM = ITEMS.registerSimpleBlockItem(INFESTED_STONE);
+    public static final DeferredItem<?> INFESTED_COBBLESTONE_ITEM = ITEMS.registerSimpleBlockItem(INFESTED_COBBLESTONE);
+    public static final DeferredItem<?> INFESTED_SAND_ITEM = ITEMS.registerSimpleBlockItem(INFESTED_SAND);
+    public static final DeferredItem<?> INFESTED_GRAVEL_ITEM = ITEMS.registerSimpleBlockItem(INFESTED_GRAVEL);
+    public static final DeferredItem<?> INFESTED_MUD_ITEM = ITEMS.registerSimpleBlockItem(INFESTED_MUD);
+    public static final DeferredItem<?> INFESTED_LOG_ITEM = ITEMS.registerSimpleBlockItem(INFESTED_LOG);
+    public static final DeferredItem<?> PLAGUE_FUNGUS_ITEM = ITEMS.registerSimpleBlockItem(PLAGUE_FUNGUS);
+
+    private static DeferredBlock<com.bromax.pestilence.block.InfestedBlock> infested(String name, java.util.function.Supplier<net.minecraft.world.level.block.Block> original, MapColor colour) {
+        return BLOCKS.register(name, () -> new com.bromax.pestilence.block.InfestedBlock(original,
+                BlockBehaviour.Properties.ofFullCopy(original.get()).mapColor(colour)));
+    }
+
     public static final DeferredItem<?> PLAGUE_MOULD_ITEM = ITEMS.registerSimpleBlockItem(PLAGUE_MOULD);
     public static final DeferredItem<?> PLAGUE_ASH_ITEM = ITEMS.registerSimpleBlockItem(PLAGUE_ASH);
     public static final DeferredItem<?> PLAGUE_SCUM_ITEM = ITEMS.register("plague_scum",

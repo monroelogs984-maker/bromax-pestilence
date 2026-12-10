@@ -31,7 +31,7 @@ public class Stiltshade extends ScourgeMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return scourge(220, 0.32, 12, 6, 2).add(Attributes.STEP_HEIGHT, 2.1).add(Attributes.FOLLOW_RANGE, 48);
+        return scourge(120, 0.32, 8, 4, 0).add(Attributes.STEP_HEIGHT, 2.1).add(Attributes.FOLLOW_RANGE, 48);
     }
 
     @Override
@@ -67,7 +67,7 @@ public class Stiltshade extends ScourgeMob {
         }
         if (left == 5) {
             Vec3 facing = Vec3.directionFromRotation(0, getYRot());
-            strike(level, position(), 5.5, 150, dmg(20), 1.6, 0.35, false);
+            strike(level, position(), 5.5, 150, dmg(14), 1.6, 0.35, false);
             for (int i = 0; i < 5; i++) {
                 Vec3 p = position().add(facing.scale(1 + i)).add(0, 1, 0);
                 level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0.4, 0.2, 0.4, 0);

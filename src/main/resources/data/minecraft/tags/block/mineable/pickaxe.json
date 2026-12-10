@@ -1,1 +1,9 @@
-{ "values": [ "bromaxpestilence:plague_pit", "bromaxpestilence:miasma_well", "bromaxpestilence:herb_brazier" ] }
+{
+  "values": [
+    "bromaxpestilence:plague_pit",
+    "bromaxpestilence:miasma_well",
+    "bromaxpestilence:herb_brazier",
+    "bromaxpestilence:infested_stone",
+    "bromaxpestilence:infested_cobblestone"
+  ]
+}

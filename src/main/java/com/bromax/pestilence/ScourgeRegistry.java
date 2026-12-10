@@ -10,6 +10,7 @@ import com.bromax.pestilence.entity.scourge.Rotbell;
 import com.bromax.pestilence.entity.scourge.ScourgeMob;
 import com.bromax.pestilence.entity.scourge.SootBomb;
 import com.bromax.pestilence.entity.scourge.Stiltshade;
+import com.bromax.pestilence.entity.scourge.SunkenHulk;
 import com.bromax.pestilence.entity.scourge.WarrenTitan;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -25,7 +26,7 @@ import java.util.function.Supplier;
 import static com.bromax.pestilence.ModRegistry.ENTITIES;
 import static com.bromax.pestilence.ModRegistry.ITEMS;
 
-/** The Scourges: eight huge elites that Pestilent Forms ascend into (see world/Scourges). */
+/** The Scourges (nine huge elites that Pestilent Forms ascend into, see world/Scourges) and the dead-cart (world/Carts). */
 public final class ScourgeRegistry {
     private ScourgeRegistry() {}
 
@@ -47,6 +48,13 @@ public final class ScourgeRegistry {
             () -> EntityType.Builder.<HurledEarth>of(HurledEarth::new, MobCategory.MISC).sized(0.9f, 0.9f).clientTrackingRange(8).updateInterval(5)
                     .build(Pestilence.MODID + ":hurled_earth"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<SunkenHulk>> SUNKEN_HULK = mob("sunken_hulk", SunkenHulk::new, 2.6f, 1.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<com.bromax.pestilence.entity.PlagueCart>> PLAGUE_CART = ENTITIES.register("plague_cart",
+            () -> EntityType.Builder.of(com.bromax.pestilence.entity.PlagueCart::new, MobCategory.MONSTER).sized(1.8f, 1.9f).clientTrackingRange(12)
+                    .build(Pestilence.MODID + ":plague_cart"));
+
+    public static final DeferredItem<Item> SUNKEN_HULK_SPAWN_EGG = egg("sunken_hulk", SUNKEN_HULK, 0x3a3226, 0x4a6a5a);
+    public static final DeferredItem<Item> PLAGUE_CART_SPAWN_EGG = egg("plague_cart", PLAGUE_CART, 0x5a4632, 0xc8b898);
     public static final DeferredItem<Item> STILTSHADE_SPAWN_EGG = egg("stiltshade", STILTSHADE, 0x2c3024, 0x8a9258);
     public static final DeferredItem<Item> CARRION_SHROUD_SPAWN_EGG = egg("carrion_shroud", CARRION_SHROUD, 0x2a2420, 0x6b7340);
     public static final DeferredItem<Item> CINDERHOUND_SPAWN_EGG = egg("cinderhound", CINDERHOUND, 0x1d181a, 0xd86a28);
@@ -65,6 +73,8 @@ public final class ScourgeRegistry {
         event.put(ROTBELL.get(), Rotbell.createAttributes().build());
         event.put(WARREN_TITAN.get(), WarrenTitan.createAttributes().build());
         event.put(GNAWING_RAM.get(), GnawingRam.createAttributes().build());
+        event.put(SUNKEN_HULK.get(), SunkenHulk.createAttributes().build());
+        event.put(PLAGUE_CART.get(), com.bromax.pestilence.entity.PlagueCart.createAttributes().build());
     }
 
     private static <T extends ScourgeMob> DeferredHolder<EntityType<?>, EntityType<T>> mob(String name, EntityType.EntityFactory<T> factory, float w, float h) {

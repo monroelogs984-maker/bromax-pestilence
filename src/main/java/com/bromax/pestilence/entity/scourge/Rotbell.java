@@ -48,7 +48,7 @@ public class Rotbell extends ScourgeMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return scourge(280, 0.24, 18, 10, 2);
+        return scourge(140, 0.24, 10, 6, 0);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class Rotbell extends ScourgeMob {
         tollCooldown = 260;
         for (int i = 0; i < 3; i++) level.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 5f, 0.35f + i * 0.05f);
         // the shockwave
-        int hit = strike(level, position(), 6, 360, dmg(12), 1.8, 0.4, true);
+        int hit = strike(level, position(), 6, 360, dmg(8), 1.8, 0.4, true);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6), victims())) {
             if (e instanceof Player) e.addEffect(new MobEffectInstance(ModRegistry.DREAD, 160, 0));
         }

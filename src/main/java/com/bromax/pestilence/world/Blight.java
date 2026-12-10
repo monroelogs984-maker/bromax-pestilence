@@ -50,6 +50,8 @@ public final class Blight {
             }
             return;
         }
+        // dirt, stone, sand, gravel, mud and logs the Blight reaches become infested (see Infestation)
+        if (Infestation.infest(level, top)) return;
         BlockPos ground = top;
         if (state.is(BlockTags.REPLACEABLE_BY_TREES) || state.is(BlockTags.FLOWERS)) {
             ground = top.below();
@@ -63,6 +65,7 @@ public final class Blight {
     /** Turn one blighted block back. Returns false if the block was not blighted. */
     public static boolean heal(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
+        if (Infestation.cleanse(level, pos)) return true;
         if (state.is(ModRegistry.BLIGHTED_SOIL.get())) {
             level.setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
             return true;
@@ -75,6 +78,6 @@ public final class Blight {
     }
 
     public static boolean isBlighted(BlockState state) {
-        return state.is(ModRegistry.BLIGHTED_SOIL.get()) || state.getBlock() instanceof WitheredLeavesBlock;
+        return state.is(ModRegistry.BLIGHTED_SOIL.get()) || state.getBlock() instanceof WitheredLeavesBlock || Infestation.isInfested(state);
     }
 }

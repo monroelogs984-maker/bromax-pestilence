@@ -36,7 +36,7 @@ public class Cinderhound extends ScourgeMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return scourge(180, 0.36, 14, 8, 2).add(Attributes.STEP_HEIGHT, 1.5).add(Attributes.FOLLOW_RANGE, 48);
+        return scourge(100, 0.36, 8, 4, 0).add(Attributes.STEP_HEIGHT, 1.5).add(Attributes.FOLLOW_RANGE, 48);
     }
 
     @Override
@@ -123,7 +123,7 @@ public class Cinderhound extends ScourgeMob {
 
     private void land(ServerLevel level) {
         pouncing = false;
-        int hits = strike(level, position(), 2.6, 360, dmg(20), 0.9, 0.3, true);
+        int hits = strike(level, position(), 2.6, 360, dmg(12), 0.9, 0.3, true);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2.6), victims())) e.igniteForSeconds(3);
         level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.2, getZ(), 40, 1.6, 0.2, 1.6, 0.05);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.3, getZ(), 30, 1.6, 0.3, 1.6, 0.02);

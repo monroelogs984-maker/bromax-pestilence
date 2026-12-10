@@ -45,7 +45,7 @@ public class WarrenTitan extends ScourgeMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return scourge(300, 0.27, 20, 10, 3);
+        return scourge(140, 0.27, 11, 6, 1);
     }
 
     @Override
@@ -168,7 +168,7 @@ public class WarrenTitan extends ScourgeMob {
         setBurrowed(false);
         setPos(stand.x, stand.y, stand.z);
         setDeltaMovement(0, 0.5, 0);
-        strike(level, stand, 3, 360, dmg(24), 0.8, 0.9, true);
+        strike(level, stand, 3, 360, dmg(15), 0.8, 0.9, true);
         churn(level, stand, 80);
         level.sendParticles(ParticleTypes.EXPLOSION, stand.x, stand.y + 0.5, stand.z, 3, 1, 0.3, 1, 0);
         level.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2f, 0.5f);

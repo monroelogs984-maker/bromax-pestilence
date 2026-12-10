@@ -32,7 +32,7 @@ public class AshSower extends ScourgeMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return scourge(180, 0.26, 12, 6, 1);
+        return scourge(100, 0.26, 7, 4, 0);
     }
 
     @Override
@@ -90,13 +90,13 @@ public class AshSower extends ScourgeMob {
                 SootBomb bomb = new SootBomb(level, this);
                 Vec3 from = position().add(0, getBbHeight() * 0.85, 0);
                 bomb.setPos(from);
-                bomb.lob(aim, dmg(14));
+                bomb.lob(aim, dmg(9));
                 level.addFreshEntity(bomb);
                 level.playSound(null, blockPosition(), SoundEvents.WITCH_THROW, SoundSource.HOSTILE, 2f, 0.4f);
                 throwCooldown = 50 + random.nextInt(20);
             }
         } else if (left == 4) {
-            strike(level, position(), 4, 360, dmg(14), 2.2, 0.4, false);
+            strike(level, position(), 4, 360, dmg(9), 2.2, 0.4, false);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.5, getZ(), 30, 2, 0.5, 2, 0.02);
             level.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 2f, 0.5f);
             swingCooldown = 50;

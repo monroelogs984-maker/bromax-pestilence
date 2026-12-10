@@ -1,0 +1,116 @@
+{
+  "format_version": "1.8.0",
+  "geckolib_format_version": 2,
+  "animations": {
+    "misc.idle": {
+      "loop": true,
+      "animation_length": 9.0,
+      "bones": {
+        "skull": {
+          "rotation": [
+            "14 + math.sin(query.anim_time * 40 + 0) * 4",
+            "math.sin(query.anim_time * 25 + 0) * 6",
+            0
+          ]
+        },
+        "bell": {
+          "rotation": [
+            "math.sin(query.anim_time * 120 + 0) * 18",
+            0,
+            0
+          ]
+        },
+        "lantern": {
+          "rotation": [
+            "math.sin(query.anim_time * 50 + 0) * 4",
+            0,
+            "math.sin(query.anim_time * 35 + 0) * 3"
+          ]
+        }
+      }
+    },
+    "move.walk": {
+      "loop": true,
+      "animation_length": 2.25,
+      "bones": {
+        "left_front_leg": {
+          "rotation": [
+            "math.sin(query.anim_time * 260 + 0) * 18",
+            0,
+            0
+          ]
+        },
+        "right_front_leg": {
+          "rotation": [
+            "math.sin(query.anim_time * 260 + 180) * 18",
+            0,
+            0
+          ]
+        },
+        "left_hind_leg": {
+          "rotation": [
+            "math.sin(query.anim_time * 260 + 180) * 18",
+            0,
+            0
+          ]
+        },
+        "right_hind_leg": {
+          "rotation": [
+            "math.sin(query.anim_time * 260 + 0) * 18",
+            0,
+            0
+          ]
+        },
+        "horse": {
+          "position": [
+            0,
+            "math.abs(math.sin(query.anim_time * 260 + 0) * 0.4)",
+            0
+          ]
+        },
+        "skull": {
+          "rotation": [
+            "10 + math.sin(query.anim_time * 260 + 0) * 5",
+            0,
+            0
+          ]
+        },
+        "left_wheel": {
+          "rotation": [
+            "query.anim_time * -160",
+            0,
+            0
+          ]
+        },
+        "right_wheel": {
+          "rotation": [
+            "query.anim_time * -160",
+            0,
+            0
+          ]
+        },
+        "cart": {
+          "rotation": [
+            "math.sin(query.anim_time * 260 + 0) * 1",
+            0,
+            "math.sin(query.anim_time * 130 + 0) * 1.5"
+          ]
+        },
+        "bell": {
+          "rotation": [
+            "math.sin(query.anim_time * 260 + 0) * 25",
+            0,
+            "math.sin(query.anim_time * 130 + 0) * 10"
+          ]
+        },
+        "lantern": {
+          "rotation": [
+            "math.sin(query.anim_time * 260 + 90) * 10",
+            0,
+            "math.sin(query.anim_time * 130 + 0) * 6"
+          ]
+        }
+      }
+    }
+  }
+}

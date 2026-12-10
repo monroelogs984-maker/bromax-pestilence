@@ -159,8 +159,10 @@ Still the Forms tone rule (rats, rags, soot, fog, mould) and every big attack is
 - **Where from:** a Pestilent Form with `ascendKills` (20) more kills churns 6 s (announced) and becomes one of
   its line's two Scourges; or, from `minPhase` (6), at night a player in a Plague Zone core has `zoneChance`
   (0.03) per `checkTicks` (600) that one rises 24-36 blocks away. World cap `maxLoaded` 2, `spacing` 128.
-- **Shared:** a Pestilent FormMob underneath (hardening, nest calls, red boss bar, fire strips), `minHits` 10,
-  `regen` 3 HP/s (not burning or in smoke), damage/health multipliers, drops 6 Form Remains + 3-5 Ichor,
+- **Stats are Vanilla+ by default** (Glenn, 2026-12-10): Ravager/Iron Golem class. A harsher pack (S202) raises
+  `healthMultiplier` / `damageMultiplier`; the first draft was roughly x1.8 health and x1.6 damage of these.
+- **Shared:** a Pestilent FormMob underneath (hardening, nest calls, red boss bar, fire strips), `minHits` 6,
+  `regen` 1 HP/s (not burning or in smoke), damage/health multipliers, drops 6 Form Remains + 3-5 Ichor,
   `pointsKilled` -40. Base code `entity/scourge/ScourgeMob` (synced action + wind-up animation per attack),
   spawning and break rules `world/Scourges`, config section `scourges` in the dangers toml.
 - **Breaking** (Glenn: stop at stone hardness): `maxHardness` 2.0 = stone, cobble, bricks, wood; never
@@ -169,13 +171,40 @@ Still the Forms tone rule (rats, rags, soot, fog, mould) and every big attack is
 
 | Scourge | Line | Size (w x h) | HP / armour | Signature (base damage) | Breaks |
 |---|---|---|---|---|---|
-| Stiltshade | Choking Shade | 1.4 x 5.0 | 220 / 6 | 0.8 s arm raise, 5.5-block 150° sweep (20); steps 2 high | light |
-| Carrion Shroud | Choking Shade | 2.6 x 1.4 | 160 / 4 | circles, drops miasma; 1.1 s shriek, dive (16) + lift ~8 blocks; sneak or a 3+ hit frees you | light |
-| Cinderhound | Blackened | 1.6 x 1.8 | 180 / 8 | fastest, climbs walls; 0.7 s crouch, 16-block pounce (20 + fire); flees briefly when set alight | wood |
-| Ash Sower | Blackened | 1.2 x 3.4 | 180 / 6 | keeps 8-16 away, soot bombs (14) with an ember landing ring, craters soil; censer swing up close | wood / soil |
-| Mould Colossus | Mouldhusk | 2.0 x 4.4 | 360 / 12 | 1 s ring-marked slam (26); tears up and hurls a block (18); short wall-breaking charge (22) | heavy |
-| Rotbell | Mouldhusk | 1.6 x 3.6 | 280 / 10 | 1.25 s bell lift, toll: 6-block shockwave (12) shatters glass, buffs plague mobs, every 2nd toll calls 3 | heavy |
-| Warren Titan | Gnawing Mass | 2.2 x 2.6 | 300 / 10 | burrows (only blasts hurt it), churned-earth trail, 1.6 s rumble ring, erupts (24) + 2 rats | heavy |
-| Gnawing Ram | Gnawing Mass | 2.0 x 2.2 | 260 / 14 | 1.1 s scrape, 30-block charge through walls (28); hitting an unbreakable block stuns it 3 s (x1.5 damage taken) | heavy |
+| Stiltshade | Choking Shade | 1.4 x 5.0 | 120 / 4 | 0.8 s arm raise, 5.5-block 150° sweep (14); steps 2 high | light |
+| Carrion Shroud | Choking Shade | 2.6 x 1.4 | 90 / 2 | circles, drops miasma; 1.1 s shriek, dive (10) + lift ~8 blocks; sneak or a 3+ hit frees you | light |
+| Cinderhound | Blackened | 1.6 x 1.8 | 100 / 4 | fastest, climbs walls; 0.7 s crouch, 16-block pounce (12 + fire); flees briefly when set alight | wood |
+| Ash Sower | Blackened | 1.2 x 3.4 | 100 / 4 | keeps 8-16 away, soot bombs (9) with an ember landing ring, craters soil; censer swing up close | wood / soil |
+| Mould Colossus | Mouldhusk | 2.0 x 4.4 | 150 / 6 | 1 s ring-marked slam (16); tears up and hurls a block (12); short wall-breaking charge (14) | heavy |
+| Rotbell | Mouldhusk | 1.6 x 3.6 | 140 / 6 | 1.25 s bell lift, toll: 6-block shockwave (8) shatters glass, buffs plague mobs, every 2nd toll calls 3 | heavy |
+| Warren Titan | Gnawing Mass | 2.2 x 2.6 | 140 / 6 | burrows (only blasts hurt it), churned-earth trail, 1.6 s rumble ring, erupts (15) + 2 rats | heavy |
+| Gnawing Ram | Gnawing Mass | 2.0 x 2.2 | 130 / 8 | 1.1 s scrape, 30-block charge through walls (16); hitting an unbreakable block stuns it 3 s (x1.5 damage taken) | heavy |
+
+| Sunken Hulk | any (water) | 2.6 x 1.6 | 130 / 6 | swims fast, crawls on land; 1 s bubble wake, ram (14) smashes boats; drags a swimmer under 2 s (sneak/hit frees); surfaces with miasma | wood |
+
+The Sunken Hulk: a Form that ascends in water becomes one; zone-core spawns pick it when the player is swimming or boating.
+
+### Dead-carts (SRP Dispatcher, 2026-12-10)
+From phase 4 (`carts` config: chance 0.05 per player per 2 min, 1 loaded), a cart of shrouded dead pulled by a sick horse
+sets out 64-96 blocks away toward a spot 16-40 from a player (never within 32 of any bed or respawn point), announced with
+a direction. Handbell every 2.5 s, halts 10 s every ~20 blocks, never fights; two Afflicted Villagers escort it. Arrival:
+a young nest where it stands, 3 corpses, +15 points. Broken by a player: -8 points. Drives straight at its waypoint when
+pathfinding gives up (it is 1.8 wide). Code `entity/PlagueCart`, `world/Carts`. Glenn rejected "remains crawl home" (too hard to prevent).
 
 Art: `tools/scourge_assets.py` (drawn at real size, 16 px = 1 block). Book: The Scourges (Enemies). Tests: 5 GameTests.
+
+### Infestation (2026-12-10)
+Blight reaching dirt/coarse dirt, stone, cobblestone, sand, gravel, mud or a vanilla log turns it into an infested block
+(`world/Infestation`, `block/InfestedBlock`, `InfestedLogBlock` keeps species + axis). Random tick: 35% to infest one
+exposed neighbour if a nest is within 48 or it sits in a Plague Zone; 4% Plague Fungus on top (max 3 in 7x7; breaking
+it puffs a 1.5 miasma). Permanent until cleansed (Blight.heal: quicklime, Hallowed Water, quicklime bombs, brazier,
+Knell death) or dug (drops the clean block's loot; 8% plague rat, flies from logs). Never in a brazier circle. Config
+`infestation`. Chosen defaults (Glenn asked for "more blocks", the 3 open questions were not answered): no player-
+build detection (braziers protect bases), stays after its source dies but stops spreading. Not done: extra spawns on
+infested ground.
+
+### Text, tab and eggs (2026-12-10)
+The 0.11 WIP shipped with ~170 untranslated keys; all written. GameTests `everythingHasAName` (items/blocks/entities/
+effects + tooltip keys) and `everyItemHasAPlaceInTheTab` (`TabOrder.ORDER`) now guard both. Spawn eggs carry their
+class: "(Ally/Vermin/Afflicted/Herald/Plague/Form/Scourge/Boss)". Bezoar Stone had no effect: now poison, wither,
+Rotting and Delirium wear off twice as fast.

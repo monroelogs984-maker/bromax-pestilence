@@ -114,6 +114,22 @@ public final class DangerConfig {
     public static final ModConfigSpec.DoubleValue SCOURGE_HEALTH;
     public static final ModConfigSpec.DoubleValue POINTS_SCOURGE_KILLED;
 
+    // infestation
+    public static final ModConfigSpec.BooleanValue INFESTATION;
+    public static final ModConfigSpec.DoubleValue INFEST_SPREAD;
+    public static final ModConfigSpec.IntValue INFEST_SOURCE_RANGE;
+    public static final ModConfigSpec.DoubleValue INFEST_VERMIN;
+    public static final ModConfigSpec.DoubleValue INFEST_FUNGUS;
+
+    // dead-carts
+    public static final ModConfigSpec.BooleanValue CARTS;
+    public static final ModConfigSpec.IntValue CART_PHASE;
+    public static final ModConfigSpec.IntValue CART_CHECK_TICKS;
+    public static final ModConfigSpec.DoubleValue CART_CHANCE;
+    public static final ModConfigSpec.IntValue CART_MAX_LOADED;
+    public static final ModConfigSpec.DoubleValue POINTS_CART_ARRIVED;
+    public static final ModConfigSpec.DoubleValue POINTS_CART_BROKEN;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
@@ -261,11 +277,37 @@ public final class DangerConfig {
                 .define("breakBlocks", true);
         SCOURGE_MAX_HARDNESS = b.comment("Hardest block a Scourge can break. 2.0 = stone, cobblestone, bricks and wood; not deepslate, ores, iron or obsidian.")
                 .defineInRange("maxHardness", 2.0, 0.0, 50.0);
-        SCOURGE_MIN_HITS = b.comment("A Scourge takes at most 1/N of its max health from one hit. 0 turns it off.").defineInRange("minHits", 10, 0, 100);
-        SCOURGE_REGEN = b.comment("Health per second a Scourge regains. Never while burning or in smoke.").defineInRange("regen", 3.0, 0.0, 50.0);
-        SCOURGE_DAMAGE = b.comment("Multiplies every Scourge's damage.").defineInRange("damageMultiplier", 1.0, 0.1, 10.0);
+        SCOURGE_MIN_HITS = b.comment("A Scourge takes at most 1/N of its max health from one hit. 0 turns it off.").defineInRange("minHits", 6, 0, 100);
+        SCOURGE_REGEN = b.comment("Health per second a Scourge regains. Never while burning or in smoke.").defineInRange("regen", 1.0, 0.0, 50.0);
+        SCOURGE_DAMAGE = b.comment("Multiplies every Scourge's damage. Defaults are Vanilla+ (a Ravager-class threat); raise this and healthMultiplier for a harsher pack.").defineInRange("damageMultiplier", 1.0, 0.1, 10.0);
         SCOURGE_HEALTH = b.comment("Multiplies every Scourge's health.").defineInRange("healthMultiplier", 1.0, 0.1, 10.0);
         POINTS_SCOURGE_KILLED = b.comment("Plague Points when a player kills a Scourge.").defineInRange("pointsKilled", -40.0, -1000.0, 1000.0);
+        b.pop();
+
+        b.push("infestation");
+        INFESTATION = b.comment("Infested blocks: blight turns dirt, stone, cobblestone, sand, gravel, mud and logs into infested versions that creep",
+                        "into neighbouring blocks while a nest or Plague Zone is near, and stay until cleansed or dug out. Never inside a brazier's circle.")
+                .define("enabled", true);
+        INFEST_SPREAD = b.comment("Chance per random tick that an infested block (with a source in reach) tries to infest a neighbour.")
+                .defineInRange("spreadChance", 0.35, 0.0, 1.0);
+        INFEST_SOURCE_RANGE = b.comment("A nest within this many blocks (or standing in a Plague Zone) keeps infestation spreading.")
+                .defineInRange("sourceRange", 48, 4, 256);
+        INFEST_VERMIN = b.comment("Chance that digging out an infested block lets out a plague rat (or flies, from logs).")
+                .defineInRange("verminChance", 0.08, 0.0, 1.0);
+        INFEST_FUNGUS = b.comment("Chance per random tick that Plague Fungus sprouts on top of an infested block.")
+                .defineInRange("fungusChance", 0.04, 0.0, 1.0);
+        b.pop();
+
+        b.push("carts");
+        CARTS = b.comment("Dead-carts: a ringing cart of the dead sets out toward a player and, if it gets there, a young nest opens where it stops.",
+                        "It never ends within 32 blocks of a bed or respawn point. Break it on the road and nothing comes of it.")
+                .define("enabled", true);
+        CART_PHASE = b.comment("Phase from which carts set out.").defineInRange("minPhase", 4, 0, 9);
+        CART_CHECK_TICKS = b.comment("Ticks between checks, per player.").defineInRange("checkTicks", 2400, 200, 720000);
+        CART_CHANCE = b.comment("Chance per check that a cart sets out.").defineInRange("chance", 0.05, 0.0, 1.0);
+        CART_MAX_LOADED = b.defineInRange("maxLoaded", 1, 0, 20);
+        POINTS_CART_ARRIVED = b.comment("Plague Points when a cart arrives.").defineInRange("pointsArrived", 15.0, -1000.0, 1000.0);
+        POINTS_CART_BROKEN = b.comment("Plague Points when a player breaks a cart.").defineInRange("pointsBroken", -8.0, -1000.0, 1000.0);
         b.pop();
 
         SPEC = b.build();

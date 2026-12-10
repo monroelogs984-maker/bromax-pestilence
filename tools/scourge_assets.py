@@ -613,7 +613,143 @@ def gnawing_ram():
     })
 
 
-ALL = {f.__name__: f for f in (stiltshade, carrion_shroud, cinderhound, ash_sower, mould_colossus, rotbell, warren_titan, gnawing_ram)}
+# ---------------------------------------------------------------------------------------------
+# 9. Sunken Hulk (water, any line): the rotten hull of a plague barge with rats riding its spine
+# ---------------------------------------------------------------------------------------------
+
+def sunken_hulk():
+    wood, wood2, mould, weed, fur, skin, bone, eye, rag = '#4a3c2c', '#362a1e', '#4a6a3a', '#3a5a4a', '#4a3c32', '#b8908a', '#c8b898', '#d4d94a', '#3a3428'
+    bones = [{'name': 'root', 'pivot': [0, 0, 0]},
+             {'name': 'body', 'parent': 'root', 'pivot': [0, 12, 0]},
+             {'name': 'head', 'parent': 'body', 'pivot': [0, 14, -22]},
+             {'name': 'skull', 'parent': 'head', 'pivot': [0, 14, -22]},
+             {'name': 'left_oar', 'parent': 'body', 'pivot': [14, 14, -4]},
+             {'name': 'right_oar', 'parent': 'body', 'pivot': [-14, 14, -4]},
+             {'name': 'tail', 'parent': 'body', 'pivot': [0, 12, 22]},
+             {'name': 'mast', 'parent': 'body', 'pivot': [0, 22, -2]}]
+    planks = lambda s_: {'all': both(g.patches(mould, s_, 6), g.patches(wood2, s_ + 1, 5))}
+    cubes = [
+        # the hull, stepped narrow at the keel
+        cube('body', [-4, 0, -18], [8, 4, 38], wood2, mat='wood'),
+        cube('body', [-10, 4, -20], [20, 6, 42], wood, decor=planks(91), mat='wood'),
+        cube('body', [-13, 10, -21], [26, 8, 44], wood, decor=planks(92), mat='wood'),
+        cube('body', [-12, 18, -18], [24, 3, 38], wood2, mat='wood'),                    # the gunwale, broken in places
+        cube('body', [-14, 12, -6], [1, 6, 10], wood2, mat='wood'), cube('body', [13, 12, 2], [1, 6, 10], wood2, mat='wood'),
+        cube('body', [-13.5, 2, -16], [1, 10, 4], weed, mat='fur'), cube('body', [12.5, 3, -2], [1, 9, 4], weed, mat='fur'),   # mould trailing down
+        cube('body', [-13.5, 4, 10], [1, 8, 3], weed, mat='fur'), cube('body', [12.5, 1, 14], [1, 11, 3], weed, mat='fur'),
+        # the figurehead: a great pale rat skull on the prow
+        cube('skull', [-5, 10, -30], [10, 9, 9], bone, decor={'north': eyes(eye, 3, 2)}, mat='bone'),
+        cube('skull', [-3, 9, -35], [6, 6, 5], bone, mat='bone'),
+        cube('skull', [-2, 6, -35], [1.5, 3, 1], bone, mat='bone'), cube('skull', [0.5, 6, -35], [1.5, 3, 1], bone, mat='bone'),
+        cube('skull', [-5, 19, -27], [3, 3, 2], bone, mat='bone'), cube('skull', [2, 19, -27], [3, 3, 2], bone, mat='bone'),
+        cube('mast', [-1.5, 21, -3.5], [3, 16, 3], wood2, mat='wood'),                   # a snapped mast with a rag of sail
+        cube('mast', [1.5, 26, -3], [9, 9, 1], rag, mat='cloth'), cube('mast', [1.5, 22, -3], [5, 4, 1], rag, mat='cloth'),
+        cube('tail', [-6, 6, 22], [12, 10, 4], wood2, mat='wood'),
+        cube('tail', [-4, 8, 26], [8, 1, 8], weed, mat='fur'), cube('tail', [-1, 4, 26], [2, 4, 10], weed, mat='fur'),
+    ]
+    for side, s_ in (('left', 1), ('right', -1)):
+        oar = f'{side}_oar'
+        x = 13 if s_ > 0 else -26
+        cubes += [cube(oar, [x, 13, -5], [13, 2, 2], wood2, mat='wood'), cube(oar, [x + (9 if s_ > 0 else 0), 12, -8], [4, 1, 8], wood, mat='wood')]
+    cubes += rat_snouts('body', fur, skin, [(-6, 21, -12, -1), (3, 21, -6, -1), (-4, 21, 4, 1), (5, 21, 10, 1), (-9, 21, 12, 'w'), (8, 21, -14, 'e')])
+    cubes += [cube('body', [-8, 21, -10], [5, 2, 6], fur, mat='fur'), cube('body', [2, 21, 6], [5, 2, 6], fur, mat='fur')]
+    geo, tex, ident = out('sunken_hulk')
+    build('sunken_hulk', bones, cubes, 809, geo, tex, ident, bounds=(4, 2.6, 1), mats={eye: 'glow'})
+    swim = {'left_oar': {'rotation': [0, swing(30, 360), swing(12, 360, 90)]}, 'right_oar': {'rotation': [0, swing(-30, 360), swing(-12, 360, 90)]},
+            'body': {'rotation': [swing(3, 180), 0, swing(4, 180, 90)], 'position': [0, swing(0.8, 180), 0]},
+            'tail': {'rotation': [0, swing(14, 360), 0]}, 'mast': {'rotation': [swing(3, 180), 0, swing(4, 120)]}}
+    idle = {'body': {'rotation': [swing(2, 60), 0, swing(3, 45)], 'position': [0, swing(0.6, 60), 0]},
+            'tail': {'rotation': [0, swing(6, 90), 0]}, 'skull': {'rotation': [swing(3, 50), swing(5, 30), 0]},
+            'left_oar': {'rotation': [0, swing(6, 60), 0]}, 'right_oar': {'rotation': [0, swing(-6, 60), 0]}}
+    anim('sunken_hulk', {
+        'misc.idle': {'loop': True, 'animation_length': 6.0, 'bones': idle},
+        'move.walk': {'loop': True, 'animation_length': 1.0, 'bones': swim},
+        'attack.bite': {'loop': False, 'animation_length': 0.5, 'bones': {
+            'skull': {'rotation': kf((0, [0, 0, 0]), (0.2, [-20, 0, 0]), (0.3, [15, 0, 0]), (0.5, [0, 0, 0]))}}},
+        # 40 ticks: a second of churning wake, then the ram
+        'action.wake': hold(2.0, {
+            'left_oar': {'rotation': kf((0, [0, 0, 0]), (0.25, [0, 40, 0]), (0.5, [0, -40, 0]), (0.75, [0, 40, 0]), (1.0, [0, -40, 0]), (2.0, [0, -20, 0]))},
+            'right_oar': {'rotation': kf((0, [0, 0, 0]), (0.25, [0, -40, 0]), (0.5, [0, 40, 0]), (0.75, [0, -40, 0]), (1.0, [0, 40, 0]), (2.0, [0, 20, 0]))},
+            'body': {'rotation': kf((0, [0, 0, 0]), (1.0, [-8, 0, 0]), (1.2, [6, 0, 0]), (2.0, [4, 0, 0]))},
+            'skull': {'rotation': kf((0, [0, 0, 0]), (1.0, [-15, 0, 0]), (1.2, [10, 0, 0]))}}),
+        'action.drag': {'loop': True, 'animation_length': 0.6, 'bones': {
+            'body': {'rotation': [25, 0, swing(5, 600)]}, 'tail': {'rotation': [0, swing(25, 600), 0]},
+            'left_oar': {'rotation': [0, swing(45, 600), 0]}, 'right_oar': {'rotation': [0, swing(-45, 600), 0]}}},
+    })
+
+
+# ---------------------------------------------------------------------------------------------
+# The dead-cart: a cart of shrouded dead drawn by a sick horse, a handbell and lantern on a pole
+# ---------------------------------------------------------------------------------------------
+
+def plague_cart():
+    hide, hide2, mane, blanket, wood, wood2, linen, linen2, iron, bronze, glow, eye = (
+        '#6a5a48', '#54463a', '#2e2620', '#4a2420', '#5a4632', '#463627', '#b8ae98', '#9a9078', '#3a3a3a', '#8a6a3a', '#e8c86a', '#d4d94a')
+    bones = [{'name': 'root', 'pivot': [0, 0, 0]},
+             {'name': 'horse', 'parent': 'root', 'pivot': [0, 16, -17]},
+             {'name': 'head', 'parent': 'horse', 'pivot': [0, 24, -27]},
+             {'name': 'skull', 'parent': 'head', 'pivot': [0, 24, -27]},
+             {'name': 'left_front_leg', 'parent': 'root', 'pivot': [3, 14, -24]},
+             {'name': 'right_front_leg', 'parent': 'root', 'pivot': [-3, 14, -24]},
+             {'name': 'left_hind_leg', 'parent': 'root', 'pivot': [3, 14, -10]},
+             {'name': 'right_hind_leg', 'parent': 'root', 'pivot': [-3, 14, -10]},
+             {'name': 'cart', 'parent': 'root', 'pivot': [0, 8, 12]},
+             {'name': 'left_wheel', 'parent': 'cart', 'pivot': [11, 7, 14]},
+             {'name': 'right_wheel', 'parent': 'cart', 'pivot': [-11, 7, 14]},
+             {'name': 'bell', 'parent': 'cart', 'pivot': [-9, 30, -1]},
+             {'name': 'lantern', 'parent': 'cart', 'pivot': [9, 30, -1]}]
+    cubes = [
+        # the horse: gaunt, a rag blanket over its back
+        cube('horse', [-4, 14, -28], [8, 9, 20], hide, decor={'all': g.patches(hide2, 101, 6)}, mat='leather'),
+        cube('horse', [-4.5, 20, -24], [9, 4, 12], blanket, mat='cloth'),
+        cube('horse', [-4.6, 15, -22], [1, 5, 8], blanket, mat='cloth'), cube('horse', [3.6, 15, -22], [1, 5, 8], blanket, mat='cloth'),
+        cube('horse', [-1, 17, -9], [2, 7, 2], mane, mat='fur'),                                       # tail
+        cube('skull', [-2.5, 22, -33], [5, 9, 6], hide, mat='leather'),                                 # neck, low and tired
+        cube('skull', [-2.5, 20, -39], [5, 5, 8], hide, decor={'north': eyes(eye, 1, 0)}, mat='leather'),
+        cube('skull', [-1, 30, -32], [2, 3, 6], mane, mat='fur'),
+        cube('skull', [-2.5, 28, -33], [1, 3, 2], hide2, mat='leather'), cube('skull', [1.5, 28, -33], [1, 3, 2], hide2, mat='leather'),
+    ]
+    for name, x, z in (('left_front_leg', 1.5, -26), ('right_front_leg', -4.5, -26), ('left_hind_leg', 1.5, -12), ('right_hind_leg', -4.5, -12)):
+        cubes += [cube(name, [x, 0, z], [3, 14, 3], hide2, mat='leather'), cube(name, [x - 0.2, 0, z - 0.2], [3.4, 2, 3.4], mane, mat='stone')]
+    cubes += [
+        # shafts from cart to horse
+        cube('cart', [-6, 14, -24], [1, 1, 24], wood2, mat='wood'), cube('cart', [5, 14, -24], [1, 1, 24], wood2, mat='wood'),
+        # the bed and its sides
+        cube('cart', [-10, 9, 0], [20, 3, 28], wood, mat='wood'),
+        cube('cart', [-10, 12, 0], [1, 7, 28], wood2, mat='wood'), cube('cart', [9, 12, 0], [1, 7, 28], wood2, mat='wood'),
+        cube('cart', [-9, 12, 0], [18, 6, 1], wood2, mat='wood'), cube('cart', [-9, 12, 27], [18, 5, 1], wood2, mat='wood'),
+        # the load: the shrouded dead, wrapped in linen and bound
+        cube('cart', [-8, 12, 2], [6, 4, 14], linen, decor={'all': g.patches(linen2, 102, 3)}, mat='cloth'),
+        cube('cart', [-1, 12, 3], [6, 4, 15], linen2, mat='cloth'),
+        cube('cart', [-6, 16, 9], [7, 4, 14], linen, decor={'all': g.patches(linen2, 103, 3)}, mat='cloth'),
+        cube('cart', [2, 12, 17], [6, 4, 9], linen, mat='cloth'),
+        cube('cart', [-8, 14.5, 6], [6, 1, 1], '#5a4a36', mat='cloth'), cube('cart', [-6, 18.5, 14], [7, 1, 1], '#5a4a36', mat='cloth'),
+        # the pole up front: handbell on one arm, lantern on the other
+        cube('cart', [-0.5, 12, 0.5], [1, 20, 1], wood2, mat='wood'),
+        cube('cart', [-10, 31, 0], [20, 1, 1], wood2, mat='wood'),
+        cube('bell', [-10.5, 25, -2.5], [3, 4, 3], bronze, mat='metal'), cube('bell', [-9.5, 29, -1.5], [1, 2, 1], iron, mat='metal'),
+        cube('lantern', [7.5, 24, -2.5], [3, 4, 3], glow, mat='glow'), cube('lantern', [7, 28, -3], [4, 1, 4], iron, mat='metal'),
+        cube('lantern', [8.5, 29, -1.5], [1, 2, 1], iron, mat='metal'),
+    ]
+    for side, x in (('left', 10), ('right', -12)):
+        w = f'{side}_wheel'
+        cubes += [cube(w, [x, 2, 9], [2, 10, 10], wood2, mat='wood'), cube(w, [x, 0, 11], [2, 14, 6], wood2, mat='wood'),
+                  cube(w, [x, 4, 7], [2, 6, 14], wood2, mat='wood'), cube(w, [x - 0.5, 6, 13], [3, 2, 2], iron, mat='metal')]
+    geo, tex, ident = out('plague_cart')
+    build('plague_cart', bones, cubes, 810, geo, tex, ident, bounds=(3, 2.4, 1), mats={eye: 'glow', glow: 'glow'})
+    walk = {'left_front_leg': {'rotation': [swing(18, 260), 0, 0]}, 'right_front_leg': {'rotation': [swing(18, 260, 180), 0, 0]},
+            'left_hind_leg': {'rotation': [swing(18, 260, 180), 0, 0]}, 'right_hind_leg': {'rotation': [swing(18, 260), 0, 0]},
+            'horse': {'position': [0, f'math.abs({swing(0.4, 260)})', 0]}, 'skull': {'rotation': [f'10 + {swing(5, 260)}', 0, 0]},
+            'left_wheel': {'rotation': ['query.anim_time * -160', 0, 0]}, 'right_wheel': {'rotation': ['query.anim_time * -160', 0, 0]},
+            'cart': {'rotation': [swing(1, 260), 0, swing(1.5, 130)]},
+            'bell': {'rotation': [swing(25, 260), 0, swing(10, 130)]}, 'lantern': {'rotation': [swing(10, 260, 90), 0, swing(6, 130)]}}
+    idle = {'skull': {'rotation': [f'14 + {swing(4, 40)}', swing(6, 25), 0]}, 'bell': {'rotation': [swing(18, 120), 0, 0]},
+            'lantern': {'rotation': [swing(4, 50), 0, swing(3, 35)]}}
+    anim('plague_cart', {'misc.idle': {'loop': True, 'animation_length': 9.0, 'bones': idle},
+                         'move.walk': {'loop': True, 'animation_length': 2.25, 'bones': walk}})
+
+
+ALL = {f.__name__: f for f in (stiltshade, carrion_shroud, cinderhound, ash_sower, mould_colossus, rotbell, warren_titan, gnawing_ram, sunken_hulk, plague_cart)}
 
 if __name__ == '__main__':
     for n in (sys.argv[1:] or ALL):

@@ -533,7 +533,7 @@ public final class PestilenceTests {
     @GameTest(template = ARENA, batch = "clot_absorbs", timeoutTicks = 100)
     public static void clotsMerge(GameTestHelper h) {
         reset(h, 4);
-        Vec3 a = h.absoluteVec(new Vec3(8, 1, 8));
+        Vec3 a = h.absoluteVec(new Vec3(8, 2, 8));
         MiasmaClot.create(h.getLevel(), a.x, a.y, a.z, 3);
         MiasmaClot.create(h.getLevel(), a.x + 0.8, a.y, a.z, 2);
         h.succeedWhen(() -> {
@@ -638,12 +638,13 @@ public final class PestilenceTests {
     // ---- scourges ------------------------------------------------------------------------------
 
     @GameTest(template = ARENA, batch = "scourges_all", timeoutTicks = 80)
-    public static void allScourgesStandAndTakeTenHits(GameTestHelper h) {
+    public static void allScourgesStandAndRespectTheHitFloor(GameTestHelper h) {
         reset(h, 7);
-        var types = com.bromax.pestilence.world.Scourges.ALL;
+        var types = new java.util.ArrayList<>(com.bromax.pestilence.world.Scourges.ALL);
+        types.add(com.bromax.pestilence.ScourgeRegistry.SUNKEN_HULK);
         java.util.List<com.bromax.pestilence.entity.scourge.ScourgeMob> mobs = new java.util.ArrayList<>();
         for (int i = 0; i < types.size(); i++) {
-            var mob = spawn(h, types.get(i).get(), 2 + (i % 4) * 4, 3 + (i / 4) * 8);
+            var mob = spawn(h, types.get(i).get(), 2 + (i % 4) * 4, 2 + (i / 4) * 6);
             mob.setNoAi(true);
             mobs.add(mob);
         }
@@ -654,7 +655,8 @@ public final class PestilenceTests {
                 float max = mob.getMaxHealth();
                 mob.invulnerableTime = 0;
                 mob.hurt(h.getLevel().damageSources().magic(), 100000f);
-                h.assertTrue(mob.getHealth() >= max * 0.89f, mob.getType().toShortString() + " lost more than a tenth to one hit: " + mob.getHealth() + "/" + max);
+                float floor = 1f - 1f / DangerConfig.SCOURGE_MIN_HITS.get() - 0.01f;
+                h.assertTrue(mob.getHealth() >= max * floor, mob.getType().toShortString() + " lost more than its hit floor to one hit: " + mob.getHealth() + "/" + max);
             }
             clean(h);
             h.succeed();
@@ -725,17 +727,161 @@ public final class PestilenceTests {
     public static void ramBreaksThroughStoneWall(GameTestHelper h) {
         reset(h, 7);
         // a wall right across the arena: there is no way round, only through
-        for (int z = 0; z <= 15; z++) for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(8, y, z), Blocks.STONE);
-        var ram = spawn(h, com.bromax.pestilence.ScourgeRegistry.GNAWING_RAM.get(), 3, 8);
+        for (int z = 0; z <= 15; z++) for (int y = 2; y <= 5; y++) h.setBlock(new BlockPos(8, y, z), Blocks.STONE);
+        var ram = h.spawn(com.bromax.pestilence.ScourgeRegistry.GNAWING_RAM.get(), new BlockPos(3, 2, 8));
         ServerPlayer p = player(h, 13, 8);
+        p.moveTo(p.getX(), p.getY() + 1, p.getZ());
         p.setInvulnerable(true);
         ram.setTarget(p);
         h.onEachTick(() -> ram.setTarget(p));
         succeedThenClean(h, () -> {
             boolean breached = false;
-            for (int z = 6; z <= 10; z++) if (h.getBlockState(new BlockPos(8, 1, z)).isAir()) breached = true;
+            for (int z = 6; z <= 10; z++) if (h.getBlockState(new BlockPos(8, 2, z)).isAir() && h.getBlockState(new BlockPos(8, 3, z)).isAir()) breached = true;
             h.assertTrue(breached, "the Gnawing Ram has not broken through the stone wall");
             p.discard();
         });
+    }
+
+    // ---- dead-carts ----------------------------------------------------------------------------
+
+    @GameTest(template = ARENA, batch = "cart_travels", timeoutTicks = 300)
+    public static void cartMakesForItsDestination(GameTestHelper h) {
+        reset(h, 4);
+        var cart = h.spawn(com.bromax.pestilence.ScourgeRegistry.PLAGUE_CART.get(), new BlockPos(2, 2, 8));
+        cart.setDestination(h.absolutePos(new BlockPos(14, 2, 8)));
+        double start = cart.getX();
+        h.runAfterDelay(240, () -> {
+            h.assertTrue(!cart.isAlive() || cart.getX() > start + 4, "the cart has not moved: x " + (cart.getX() - start) + " nav done " + cart.getNavigation().isDone()
+                    + " path " + cart.getNavigation().getPath() + " speed " + cart.getSpeed() + " onGround " + cart.onGround() + " alive " + cart.isAlive());
+            clean(h);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "cart_arrives", timeoutTicks = 40)
+    public static void arrivingCartOpensANest(GameTestHelper h) {
+        reset(h, 4);
+        var cart = h.spawn(com.bromax.pestilence.ScourgeRegistry.PLAGUE_CART.get(), new BlockPos(8, 2, 8));
+        cart.setNoAi(true);
+        double before = data(h).points();
+        com.bromax.pestilence.world.Carts.arrive(h.getLevel(), cart, cart.blockPosition());
+        h.assertTrue(!cart.isAlive(), "the cart is still there after arriving");
+        boolean nest = false;
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) if (h.getBlockState(new BlockPos(x, 2, z)).getBlock() instanceof NestBlock) { nest = true; h.setBlock(new BlockPos(x, 2, z), Blocks.AIR); }
+        var cp = cart.blockPosition();
+        int hy = h.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cp.getX(), cp.getZ());
+        h.assertTrue(nest, "no nest opened where the cart stopped; cart at " + cp + " heightmap " + hy + " ground " + h.getLevel().getBlockState(new BlockPos(cp.getX(), hy - 1, cp.getZ())) + " nestWithin16 " + com.bromax.pestilence.world.Tracker.nestWithin(h.getLevel(), cp, 16) + " brazier " + com.bromax.pestilence.world.Tracker.inBrazier(h.getLevel(), cp) + " here " + h.getLevel().getBlockState(cp) + " homes " + h.getLevel().getServer().getPlayerList().getPlayers().stream().map(pl -> String.valueOf(pl.getRespawnPosition())).toList());
+        h.assertTrue(!all(h, com.bromax.pestilence.entity.Corpse.class).isEmpty(), "the cart tipped out no dead");
+        h.assertTrue(data(h).points() > before, "the cart's arrival did not feed the Pestilence");
+        clean(h);
+        h.succeed();
+    }
+
+    @GameTest(template = ARENA, batch = "cart_broken", timeoutTicks = 40)
+    public static void breakingCartLowersPestilence(GameTestHelper h) {
+        reset(h, 4);
+        double before = data(h).points();
+        var cart = spawn(h, com.bromax.pestilence.ScourgeRegistry.PLAGUE_CART.get(), 8, 8);
+        ServerPlayer p = player(h, 6, 8);
+        cart.hurt(h.getLevel().damageSources().playerAttack(p), 1000f);
+        succeedThenClean(h, () -> {
+            h.assertTrue(data(h).points() < before, "breaking the cart did not lower the Pestilence");
+            p.discard();
+        });
+    }
+
+    // ---- translations ----------------------------------------------------------------------------
+
+    private static void keys(net.minecraft.network.chat.Component c, java.util.Set<String> out) {
+        if (c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
+            out.add(t.getKey());
+            for (Object a : t.getArgs()) if (a instanceof net.minecraft.network.chat.Component ac) keys(ac, out);
+        }
+        for (var sib : c.getSiblings()) keys(sib, out);
+    }
+
+    @GameTest(template = ARENA, batch = "lang", timeoutTicks = 40)
+    public static void everythingHasAName(GameTestHelper h) {
+        var lang = net.minecraft.locale.Language.getInstance();
+        java.util.Set<String> used = new java.util.TreeSet<>();
+        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+            if (!id.getNamespace().equals(com.bromax.pestilence.Pestilence.MODID)) continue;
+            var stack = new net.minecraft.world.item.ItemStack(item);
+            used.add(item.getDescriptionId());
+            try {
+                keys(stack.getHoverName(), used);
+                java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+                item.appendHoverText(stack, net.minecraft.world.item.Item.TooltipContext.of(h.getLevel()), lines, net.minecraft.world.item.TooltipFlag.NORMAL);
+                for (var l : lines) keys(l, used);
+            } catch (Throwable ignored) { }
+        }
+        for (var e : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE)
+            if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e).getNamespace().equals(com.bromax.pestilence.Pestilence.MODID)) used.add(e.getDescriptionId());
+        for (var b : net.minecraft.core.registries.BuiltInRegistries.BLOCK)
+            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getNamespace().equals(com.bromax.pestilence.Pestilence.MODID)) used.add(b.getDescriptionId());
+        for (var m : net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT)
+            if (net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(m).getNamespace().equals(com.bromax.pestilence.Pestilence.MODID)) used.add(m.getDescriptionId());
+        var missing = used.stream().filter(k -> !lang.has(k)).toList();
+        com.mojang.logging.LogUtils.getLogger().info("LANGCHECK has-vanilla={} used={} missing={}", lang.has("block.minecraft.stone"), used.size(), String.join(" ", missing));
+        h.assertTrue(missing.isEmpty(), missing.size() + " untranslated keys (see LANGCHECK in the log)");
+        h.succeed();
+    }
+
+    @GameTest(template = ARENA, batch = "tab_order", timeoutTicks = 20)
+    public static void everyItemHasAPlaceInTheTab(GameTestHelper h) {
+        var unplaced = com.bromax.pestilence.ModRegistry.ITEMS.getEntries().stream().map(e -> e.getId().getPath())
+                .filter(id -> !com.bromax.pestilence.TabOrder.ORDER.contains(id)).toList();
+        var stale = com.bromax.pestilence.TabOrder.ORDER.stream()
+                .filter(id -> com.bromax.pestilence.ModRegistry.ITEMS.getEntries().stream().noneMatch(e -> e.getId().getPath().equals(id))).toList();
+        h.assertTrue(unplaced.isEmpty() && stale.isEmpty(), "TabOrder is out of date: not placed " + unplaced + ", no such item " + stale);
+        h.succeed();
+    }
+
+    // ---- infestation -----------------------------------------------------------------------------
+
+    @GameTest(template = ARENA, batch = "infest_rules", timeoutTicks = 20)
+    public static void infestationTakesGroundAndCleansBack(GameTestHelper h) {
+        reset(h, 4);
+        var level = h.getLevel();
+        BlockPos stone = new BlockPos(4, 2, 4), log = new BlockPos(6, 2, 4), plank = new BlockPos(8, 2, 4);
+        h.setBlock(stone, Blocks.STONE);
+        h.setBlock(log, Blocks.BIRCH_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X));
+        h.setBlock(plank, Blocks.OAK_PLANKS);
+        h.assertTrue(com.bromax.pestilence.world.Infestation.infest(level, h.absolutePos(stone)), "stone was not infested");
+        h.assertTrue(com.bromax.pestilence.world.Infestation.infest(level, h.absolutePos(log)), "a log was not infested");
+        h.assertFalse(com.bromax.pestilence.world.Infestation.infest(level, h.absolutePos(plank)), "planks were infested");
+        h.assertBlockPresent(com.bromax.pestilence.DangerRegistry.INFESTED_STONE.get(), stone);
+        com.bromax.pestilence.world.Blight.heal(level, h.absolutePos(stone));
+        com.bromax.pestilence.world.Blight.heal(level, h.absolutePos(log));
+        h.assertBlockPresent(Blocks.STONE, stone);
+        h.assertTrue(h.getBlockState(log).is(Blocks.BIRCH_LOG) && h.getBlockState(log).getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS)
+                == net.minecraft.core.Direction.Axis.X, "the log did not come back as the same birch log: " + h.getBlockState(log));
+        clean(h);
+        h.succeed();
+    }
+
+    @GameTest(template = ARENA, batch = "infest_spread", timeoutTicks = 60)
+    public static void infestationSpreadsOnlyNearTheplague(GameTestHelper h) {
+        reset(h, 4);
+        var level = h.getLevel();
+        for (int x = 2; x <= 13; x++) for (int z = 2; z <= 13; z++) h.setBlock(new BlockPos(x, 2, z), Blocks.DIRT);
+        BlockPos seed = new BlockPos(7, 2, 7);
+        h.setBlock(seed, com.bromax.pestilence.DangerRegistry.INFESTED_DIRT.get());
+        var random = level.getRandom();
+        // no nest near: it never spreads
+        for (int i = 0; i < 400; i++) com.bromax.pestilence.world.Infestation.tick(level, h.absolutePos(seed), random);
+        int alone = 0;
+        for (int x = 2; x <= 13; x++) for (int z = 2; z <= 13; z++) if (com.bromax.pestilence.world.Infestation.isInfested(h.getBlockState(new BlockPos(x, 2, z)))) alone++;
+        h.assertTrue(alone == 1, "infestation spread with no nest near: " + alone);
+        // a nest near: it creeps
+        h.setBlock(new BlockPos(13, 3, 13), com.bromax.pestilence.ModRegistry.RAT_WARREN.get());
+        com.bromax.pestilence.world.Tracker.addNest(level, h.absolutePos(new BlockPos(13, 3, 13)));
+        for (int i = 0; i < 400; i++) com.bromax.pestilence.world.Infestation.tick(level, h.absolutePos(seed), random);
+        int near = 0;
+        for (int x = 2; x <= 13; x++) for (int z = 2; z <= 13; z++) if (com.bromax.pestilence.world.Infestation.isInfested(h.getBlockState(new BlockPos(x, 2, z)))) near++;
+        h.assertTrue(near > 1, "infestation did not spread with a nest near");
+        clean(h);
+        h.succeed();
     }
 }

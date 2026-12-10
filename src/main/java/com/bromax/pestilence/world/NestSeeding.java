@@ -105,6 +105,12 @@ public final class NestSeeding {
         }
     }
 
+    /** The kind of nest a new one would be at this phase (null before nests). */
+    @Nullable
+    public static NestKind kindFor(int phase, RandomSource random) {
+        return pickKind(phase, random);
+    }
+
     @Nullable
     private static NestKind pickKind(int phase, RandomSource random) {
         int total = 0;
@@ -127,7 +133,7 @@ public final class NestSeeding {
         BlockState ground = level.getBlockState(pos.below());
         if (!ground.isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) return null;
         if (!(ground.is(BlockTags.DIRT) || ground.is(BlockTags.BASE_STONE_OVERWORLD) || ground.is(BlockTags.SAND)
-                || ground.is(ModRegistry.BLIGHTED_SOIL.get()))) return null;
+                || ground.is(ModRegistry.BLIGHTED_SOIL.get()) || Infestation.isInfested(ground))) return null;
         BlockState here = level.getBlockState(pos);
         return here.isAir() || here.canBeReplaced() && here.getFluidState().isEmpty() ? pos : null;
     }
@@ -140,6 +146,16 @@ public final class NestSeeding {
         BlockPos home = player.getRespawnPosition();
         boolean sameDim = player.getRespawnDimension() == Level.OVERWORLD;
         return home == null || !sameDim || home.distSqr(pos) > 32 * 32;
+    }
+
+    /** Places a young nest exactly here if the spot is open and the ground under it firm; false if not. */
+    public static boolean placeAt(ServerLevel level, BlockPos pos, NestKind kind) {
+        BlockState here = level.getBlockState(pos);
+        if (!(here.isAir() || here.canBeReplaced() && here.getFluidState().isEmpty())) return false;
+        if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) return false;
+        if (Tracker.nestWithin(level, pos, 8)) return false;
+        place(level, pos, kind);
+        return true;
     }
 
     private static void place(ServerLevel level, BlockPos pos, NestKind kind) {

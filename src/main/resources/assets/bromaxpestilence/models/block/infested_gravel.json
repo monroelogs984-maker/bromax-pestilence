@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "bromaxpestilence:block/infested_gravel"
+  }
+}

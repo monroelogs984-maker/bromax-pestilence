@@ -11,7 +11,7 @@
     {
       "type": "patchouli:text",
       "title": "What they are",
-      "text": "Huge, fast for their size, and they hit hard enough to end you in two or three blows. They break through glass, wood and stone, but nothing harder: $(l)deepslate, iron and obsidian$() hold. They never touch chests, and never anything inside a lit $(l)Herb Brazier$()'s circle.$(br2)Each needs at least ten blows to bring down, and knits itself back together unless it is burning or in smoke."
+      "text": "Huge, fast for their size, and they hit very hard. They break through glass, wood and stone, but nothing harder: $(l)deepslate, iron and obsidian$() hold. They never touch chests, and never anything inside a lit $(l)Herb Brazier$()'s circle.$(br2)Each needs at least six blows to bring down, and knits itself back together unless it is burning or in smoke."
     },
     {
       "type": "patchouli:text",
@@ -73,6 +73,13 @@
       "name": "Gnawing Ram",
       "scale": 0.45,
       "text": "Of the Gnawing Mass. Scrapes the ground, then charges up to thirty blocks through walls. Sidestep; if it runs into something it can't break, it is stunned and soft."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:sunken_hulk",
+      "name": "Sunken Hulk",
+      "scale": 0.4,
+      "text": "Of any line that ascends in water. A churning wake marks it coming in to ram: boats are smashed, swimmers dragged under. Sneak or strike it to get free. On land it can barely move."
     }
   ]
 }

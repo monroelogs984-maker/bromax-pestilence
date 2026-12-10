@@ -100,7 +100,8 @@ public final class Scourges {
     public static void ascend(ServerLevel level, FormMob form) {
         var line = lineOf(form);
         if (line.isEmpty()) return;
-        EntityType<? extends ScourgeMob> type = line.get(level.random.nextInt(line.size())).get();
+        // in water, any line ascends into the Sunken Hulk
+        EntityType<? extends ScourgeMob> type = form.isInWater() ? ScourgeRegistry.SUNKEN_HULK.get() : line.get(level.random.nextInt(line.size())).get();
         ScourgeMob scourge = type.create(level);
         if (scourge == null) return;
         scourge.moveTo(form.getX(), form.getY(), form.getZ(), form.getYRot(), 0);
@@ -134,7 +135,11 @@ public final class Scourges {
         if (!Tracker.inZoneCore(level, player.blockPosition())) return;
         if (level.random.nextDouble() >= chance) return;
         if (!room(level, player.blockPosition())) return;
-        spawnNear(level, player, pick(level, player.blockPosition()));
+        if (player.isInWater() || player.getVehicle() instanceof net.minecraft.world.entity.vehicle.VehicleEntity && player.getVehicle().isInWater()) {
+            spawnInWater(level, player);
+        } else {
+            spawnNear(level, player, pick(level, player.blockPosition()));
+        }
     }
 
     /** The nearest nest's line decides; the Rot takes some from the Danse Macabre. */
@@ -171,6 +176,29 @@ public final class Scourges {
             mob.setTarget(player);
             level.addFreshEntity(mob);
             rise(level, mob, "message.bromaxpestilence.scourge_rises", null);
+            return mob;
+        }
+        return null;
+    }
+
+    /** A Sunken Hulk rises 16-28 blocks away, a few blocks under the surface, in water deep enough to hold it. */
+    public static ScourgeMob spawnInWater(ServerLevel level, ServerPlayer player) {
+        EntityType<? extends ScourgeMob> type = ScourgeRegistry.SUNKEN_HULK.get();
+        for (int attempt = 0; attempt < 16; attempt++) {
+            float angle = level.random.nextFloat() * Mth.TWO_PI;
+            double dist = 16 + level.random.nextDouble() * 12;
+            int x = Mth.floor(player.getX() + Mth.cos(angle) * dist), z = Mth.floor(player.getZ() + Mth.sin(angle) * dist);
+            BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+            if (!level.isLoaded(top) || !level.getFluidState(top).is(net.minecraft.tags.FluidTags.WATER)) continue;
+            BlockPos pos = top.below(3);
+            if (!level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) || !level.noCollision(type.getSpawnAABB(x + 0.5, pos.getY(), z + 0.5))) continue;
+            ScourgeMob mob = type.create(level);
+            if (mob == null) return null;
+            mob.moveTo(x + 0.5, pos.getY(), z + 0.5, level.random.nextFloat() * 360f, 0f);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+            mob.setTarget(player);
+            level.addFreshEntity(mob);
+            rise(level, mob, "message.bromaxpestilence.scourge_rises_water", null);
             return mob;
         }
         return null;

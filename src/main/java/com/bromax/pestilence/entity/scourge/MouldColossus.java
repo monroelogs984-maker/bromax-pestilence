@@ -45,7 +45,7 @@ public class MouldColossus extends ScourgeMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return scourge(360, 0.24, 20, 12, 4).add(Attributes.STEP_HEIGHT, 1.6).add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+        return scourge(150, 0.24, 12, 6, 1).add(Attributes.STEP_HEIGHT, 1.6).add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
     }
 
     @Override
@@ -96,7 +96,7 @@ public class MouldColossus extends ScourgeMob {
                 if (left % 4 == 0 && left > 4) ring(level, slamCentre(), 4.5, ParticleTypes.SPORE_BLOSSOM_AIR);
                 if (left == 4) {
                     Vec3 c = slamCentre();
-                    strike(level, c, 4.5, 360, dmg(26), 1.2, 0.6, true);
+                    strike(level, c, 4.5, 360, dmg(16), 1.2, 0.6, true);
                     BlockState under = level.getBlockState(BlockPos.containing(c).below());
                     if (!under.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), c.x, c.y + 0.2, c.z, 120, 2.2, 0.2, 2.2, 0.2);
                     level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.3, c.z, 3, 1.5, 0.1, 1.5, 0);
@@ -122,7 +122,7 @@ public class MouldColossus extends ScourgeMob {
                 if (left == 4 && target != null) {
                     HurledEarth rock = new HurledEarth(level, this, torn);
                     rock.setPos(getX(), getY() + getBbHeight() * 0.9, getZ());
-                    rock.hurl(target.position().add(0, target.getBbHeight() * 0.4, 0).add(target.getDeltaMovement().multiply(1, 0, 1).scale(6)), dmg(18));
+                    rock.hurl(target.position().add(0, target.getBbHeight() * 0.4, 0).add(target.getDeltaMovement().multiply(1, 0, 1).scale(6)), dmg(12));
                     level.addFreshEntity(rock);
                     level.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 2f, 0.3f);
                     throwCooldown = 80 + random.nextInt(40);
@@ -140,7 +140,7 @@ public class MouldColossus extends ScourgeMob {
                     }
                     return;
                 }
-                if (!rush(level, chargeDir, 0.7, dmg(22), 2.4, chargeHit)) endCharge();
+                if (!rush(level, chargeDir, 0.7, dmg(14), 2.4, chargeHit)) endCharge();
                 if (left == 1) endCharge();
             }
             default -> {}

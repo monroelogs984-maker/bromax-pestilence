@@ -513,6 +513,7 @@ public final class Dangers {
         }
         if (t % 20 == 0) Hunts.tick(level, player);
         com.bromax.pestilence.world.Scourges.tick(level, player);
+        com.bromax.pestilence.world.Carts.tick(level, player);
         if (t % 40 == 0 && DangerConfig.ZONES.get()) tickZone(level, player);
         if (t % 10 == 0 && Gear.wearing(player, GearRegistry.PILGRIMS_LANTERN.get())) reveal(level, player);
         if (t % 100 == 0 && Omens.active(level.getServer()) == Omens.Omen.FOOD_SOURS && !Gear.omenWarded(player)) {
@@ -522,6 +523,15 @@ public final class Dangers {
     }
 
     private static void tickTrinkets(ServerLevel level, ServerPlayer player) {
+        // the Bezoar Stone draws out poisons: they wear off twice as fast
+        if (Gear.wearing(player, GearRegistry.BEZOAR_STONE.get())) {
+            for (var effect : java.util.List.of(MobEffects.POISON, MobEffects.WITHER, ModRegistry.ROTTING, ModRegistry.DELIRIUM)) {
+                MobEffectInstance had = player.getEffect(effect);
+                if (had == null || had.isInfiniteDuration()) continue;
+                player.removeEffect(effect);
+                if (had.getDuration() > 100) player.addEffect(new MobEffectInstance(effect, had.getDuration() - 100, had.getAmplifier(), had.isAmbient(), had.isVisible(), had.showIcon()));
+            }
+        }
         ItemStack seed = com.bromax.pestilence.compat.Compat.worn(player, s -> s.is(GearRegistry.BLIGHT_SEED.get()));
         if (seed.isEmpty() && player.getOffhandItem().is(GearRegistry.BLIGHT_SEED.get())) seed = player.getOffhandItem();
         if (!seed.isEmpty() && Living.stage(seed) > 0 && player.getHealth() < player.getMaxHealth()) {

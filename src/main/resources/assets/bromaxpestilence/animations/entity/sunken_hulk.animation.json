@@ -1,0 +1,279 @@
+{
+  "format_version": "1.8.0",
+  "geckolib_format_version": 2,
+  "animations": {
+    "misc.idle": {
+      "loop": true,
+      "animation_length": 6.0,
+      "bones": {
+        "body": {
+          "rotation": [
+            "math.sin(query.anim_time * 60 + 0) * 2",
+            0,
+            "math.sin(query.anim_time * 45 + 0) * 3"
+          ],
+          "position": [
+            0,
+            "math.sin(query.anim_time * 60 + 0) * 0.6",
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 90 + 0) * 6",
+            0
+          ]
+        },
+        "skull": {
+          "rotation": [
+            "math.sin(query.anim_time * 50 + 0) * 3",
+            "math.sin(query.anim_time * 30 + 0) * 5",
+            0
+          ]
+        },
+        "left_oar": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 60 + 0) * 6",
+            0
+          ]
+        },
+        "right_oar": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 60 + 0) * -6",
+            0
+          ]
+        }
+      }
+    },
+    "move.walk": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "left_oar": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 360 + 0) * 30",
+            "math.sin(query.anim_time * 360 + 90) * 12"
+          ]
+        },
+        "right_oar": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 360 + 0) * -30",
+            "math.sin(query.anim_time * 360 + 90) * -12"
+          ]
+        },
+        "body": {
+          "rotation": [
+            "math.sin(query.anim_time * 180 + 0) * 3",
+            0,
+            "math.sin(query.anim_time * 180 + 90) * 4"
+          ],
+          "position": [
+            0,
+            "math.sin(query.anim_time * 180 + 0) * 0.8",
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 360 + 0) * 14",
+            0
+          ]
+        },
+        "mast": {
+          "rotation": [
+            "math.sin(query.anim_time * 180 + 0) * 3",
+            0,
+            "math.sin(query.anim_time * 120 + 0) * 4"
+          ]
+        }
+      }
+    },
+    "attack.bite": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "skull": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -20,
+              0,
+              0
+            ],
+            "0.3": [
+              15,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "action.wake": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 2.0,
+      "bones": {
+        "left_oar": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.25": [
+              0,
+              40,
+              0
+            ],
+            "0.5": [
+              0,
+              -40,
+              0
+            ],
+            "0.75": [
+              0,
+              40,
+              0
+            ],
+            "1": [
+              0,
+              -40,
+              0
+            ],
+            "2": [
+              0,
+              -20,
+              0
+            ]
+          }
+        },
+        "right_oar": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.25": [
+              0,
+              -40,
+              0
+            ],
+            "0.5": [
+              0,
+              40,
+              0
+            ],
+            "0.75": [
+              0,
+              -40,
+              0
+            ],
+            "1": [
+              0,
+              40,
+              0
+            ],
+            "2": [
+              0,
+              20,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "1": [
+              -8,
+              0,
+              0
+            ],
+            "1.2": [
+              6,
+              0,
+              0
+            ],
+            "2": [
+              4,
+              0,
+              0
+            ]
+          }
+        },
+        "skull": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "1": [
+              -15,
+              0,
+              0
+            ],
+            "1.2": [
+              10,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "action.drag": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "body": {
+          "rotation": [
+            25,
+            0,
+            "math.sin(query.anim_time * 600 + 0) * 5"
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 600 + 0) * 25",
+            0
+          ]
+        },
+        "left_oar": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 600 + 0) * 45",
+            0
+          ]
+        },
+        "right_oar": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 600 + 0) * -45",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

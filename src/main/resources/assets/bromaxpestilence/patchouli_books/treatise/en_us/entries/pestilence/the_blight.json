@@ -12,6 +12,16 @@
       "type": "patchouli:spotlight",
       "item": "bromaxpestilence:blighted_soil",
       "text": "With no nest left nearby, blighted soil and withered leaves slowly recover on their own: grass returns, and each tree its own kind of leaf. Kill the nest and the land heals."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "bromaxpestilence:infested_stone",
+      "title": "Infestation",
+      "text": "Where the Blight reaches dirt, stone, cobblestone, sand, gravel, mud or logs, the plague gets into the block itself. While a nest or Plague Zone is near, infested blocks creep into the blocks around them, and Plague Fungus sprouts on top (it puffs miasma when broken without a mask)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Infested blocks do not heal on their own. Cleanse them with $(l)quicklime$(), $(l)Hallowed Water$() or a brazier's smoke, or dig them out: you get the clean block back, though now and then a rat (or, from wood, flies) comes out with it. Infested logs burn. Nothing spreads inside a brazier's circle."
     }
   ]
 }

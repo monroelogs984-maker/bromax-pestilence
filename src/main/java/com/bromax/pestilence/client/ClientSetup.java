@@ -91,6 +91,8 @@ public final class ClientSetup {
         scourge(event, com.bromax.pestilence.ScourgeRegistry.ROTBELL.get(), "rotbell", 1f);
         scourge(event, com.bromax.pestilence.ScourgeRegistry.WARREN_TITAN.get(), "warren_titan", 1f);
         scourge(event, com.bromax.pestilence.ScourgeRegistry.GNAWING_RAM.get(), "gnawing_ram", 1f);
+        scourge(event, com.bromax.pestilence.ScourgeRegistry.SUNKEN_HULK.get(), "sunken_hulk", 1f);
+        geo(event, com.bromax.pestilence.ScourgeRegistry.PLAGUE_CART.get(), "plague_cart", 1f);
         event.registerEntityRenderer(com.bromax.pestilence.ScourgeRegistry.SOOT_BOMB.get(), ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.6f, true));
         event.registerEntityRenderer(com.bromax.pestilence.ScourgeRegistry.HURLED_EARTH.get(), ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 3.0f, false));
         event.registerEntityRenderer(ModRegistry.FLY_SWARM.get(), NoopRenderer::new);
