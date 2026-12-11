@@ -46,7 +46,7 @@ public class Gravedigger extends HeraldMob {
                         var p = from.lerp(to, i / 10.0);
                         l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState()), p.x, p.y, p.z, 4, 0.15, 0.15, 0.15, 0.05);
                     }
-                    if (hasLineOfSight(t) && t.hurt(damageSources().mobAttack(this), 2f)) t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 40, 0));
+                    if (hasLineOfSight(t) && t.hurt(damageSources().mobAttack(this), 2f)) t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
                 }));
     }
 }
