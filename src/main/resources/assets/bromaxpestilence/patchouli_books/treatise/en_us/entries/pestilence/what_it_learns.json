@@ -1,0 +1,18 @@
+{
+  "name": "What It Learns",
+  "icon": "bromaxpestilence:form_remains",
+  "category": "bromaxpestilence:progress",
+  "sortnum": 10,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The longer a world lives with the plague, the more its creatures learn. Over hours of play they reach five steps of $(l)Maturity$(), each announced:$(li)$(l)They Run$(): faster.$(li)$(l)They Break Doors$() (Normal and Hard).$(li)$(l)They Leap$(): the smaller ones leap at you.$(li)$(l)They Smell You$(): from much farther, even through walls.$(li)$(l)Their Wounds Close$(): they heal, unless burning or near a brazier.",
+      "title": "Maturity"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It also remembers how it dies. Every blow is tallied as melee, arrows, magic or blasts. When one kind is most of what hurts it, the plague $(l)learns$() it: new Forms arrive already hardened against it, and Heralds shrug off part of it.$(br2)It is announced when learned and when forgotten. The memory fades by half each day, so change weapons and you win it back.",
+      "title": "Its Memory"
+    }
+  ]
+}

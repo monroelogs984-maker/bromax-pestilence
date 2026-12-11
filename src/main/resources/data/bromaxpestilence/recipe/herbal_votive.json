@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:candle"
+    },
+    {
+      "item": "bromaxpestilence:dried_sage"
+    },
+    {
+      "item": "bromaxpestilence:dried_rosemary"
+    },
+    {
+      "item": "bromaxpestilence:dried_rue"
+    }
+  ],
+  "result": {
+    "id": "bromaxpestilence:herbal_votive",
+    "count": 1
+  }
+}

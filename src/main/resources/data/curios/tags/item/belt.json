@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "bromaxpestilence:censer"
+    "bromaxpestilence:censer",
+    "bromaxpestilence:ratcatchers_bell",
+    "bromaxpestilence:physicians_satchel"
   ]
 }

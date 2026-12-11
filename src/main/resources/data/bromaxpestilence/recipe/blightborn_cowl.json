@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "bromaxpestilence:blightmass"
+    }
+  },
+  "result": {
+    "id": "bromaxpestilence:blightborn_cowl",
+    "count": 1
+  }
+}

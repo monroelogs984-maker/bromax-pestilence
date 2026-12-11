@@ -1,0 +1,33 @@
+{
+  "name": "Votives and the Ledger",
+  "icon": "bromaxpestilence:votive_shrine",
+  "category": "bromaxpestilence:progress",
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:votive_shrine",
+      "text": "Set a votive on a $(l)Votive Shrine$() in the Overworld and the Pestilence stops growing for a while. Less at higher phases, and never more than half an hour banked. Its light draws the plague's eye: lighting one adds to your Hunt mark."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:tallow_votive",
+      "text": "A $(l)Tallow Votive$() buys a few minutes."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:herbal_votive",
+      "text": "A $(l)Herbal Votive$() buys longer."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_votive",
+      "text": "A $(l)Hallowed Votive$() buys the longest. Lit at night, it also calls a $(l)Hallowed Knight$() to your side until dawn."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:watch_ledger",
+      "text": "The $(l)Watch Ledger$(): set it within eight blocks of a bell and it reads out everything known: phase and points, any votive's stillness, Maturity and memory, the current Omen, your Hunt mark, the zone you stand in, and the nests and Knells within 256 blocks."
+    }
+  ]
+}

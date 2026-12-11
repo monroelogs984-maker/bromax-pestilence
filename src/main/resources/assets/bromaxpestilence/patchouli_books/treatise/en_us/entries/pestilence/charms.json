@@ -28,6 +28,66 @@
       "type": "patchouli:text",
       "title": "Wearing them",
       "text": "With Curios, each has its place: the mask in a $(l)head$() slot (over a helmet), the amulet and pomander at the $(l)necklace$(), the bracelet at the $(l)bracelet$(), the monocle and pomander as a $(l)charm$(), and a lit censer hung from the $(l)belt$() smokes as if held.$(br2)Without Curios, hold any of them in your offhand."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:toadstone_ring",
+      "text": "Immune to Poison and Rotting, and less likely to catch the plague by touch."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:bezoar_stone",
+      "text": "Poison, Wither, Rotting and Delirium wear off twice as fast."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:mourning_brooch",
+      "text": "Each plague creature you kill heals you a heart."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:reliquary",
+      "text": "Omens pass you by."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:mould_garland",
+      "text": "Close to death, it heals you and rots those near you. Once every 90 seconds."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:abracadabra_amulet",
+      "text": "Immune to Dread and Delirium; your Hunt mark grows slower."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:vinegar_sponge",
+      "text": "Halves the chance of catching anything from the air."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:pilgrims_lantern",
+      "text": "Marks every plague creature within 20 blocks for you alone."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:ratcatchers_bell",
+      "text": "Rats leave you alone, and you hit Death-Knells harder."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:physicians_satchel",
+      "text": "The Afflicted can't spoil your food, and remedies heal more."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:gnawing_ring",
+      "text": "Heals you for part of the damage you deal, but makes you hungrier."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:vinegar_bandage",
+      "text": "Not a charm: binds a wound, healing a little and clearing Rotting, Poison and Wither."
     }
   ]
 }

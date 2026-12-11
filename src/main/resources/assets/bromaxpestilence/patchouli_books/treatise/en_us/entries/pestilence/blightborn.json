@@ -1,0 +1,42 @@
+{
+  "name": "Blightborn",
+  "icon": "bromaxpestilence:blightborn_gnawblade",
+  "category": "bromaxpestilence:arms",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Gear that grew with the plague instead of against it. $(l)Blightmass$() is pressed from Form Remains, ichor and rotten flesh, and what is made from it is $(l)alive$(): it grows stronger with every kill, and gets hungry if you stop.$(br2)The full set means you can't catch the plague, and Afflicted and vermin leave you be until you strike. The cost: fire hurts you more, and beasts near you sicken."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:blightmass",
+      "text": "Living material."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:blightborn_gnawblade",
+      "text": "Quick. Heals you for a share of the damage it deals, twice as much as the others."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:blightborn_thresher",
+      "text": "Heavy. Rots its target and weakens those around it."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:blightborn_reaper",
+      "text": "Long reach. Kills feed your living gear twice over."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:blightborn_husk",
+      "text": "The armour is made like any other set."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:blight_seed",
+      "text": "Grows as you kill; once grown, it slowly heals you."
+    }
+  ]
+}

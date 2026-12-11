@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "bromaxpestilence:plaguebane_amulet",
-    "bromaxpestilence:pomander"
+    "bromaxpestilence:pomander",
+    "bromaxpestilence:abracadabra_amulet",
+    "bromaxpestilence:reliquary",
+    "bromaxpestilence:mould_garland"
   ]
 }

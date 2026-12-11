@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bromaxpestilence:four_thieves_vinegar"
+    },
+    {
+      "item": "minecraft:white_wool"
+    }
+  ],
+  "result": {
+    "id": "bromaxpestilence:vinegar_bandage",
+    "count": 3
+  }
+}

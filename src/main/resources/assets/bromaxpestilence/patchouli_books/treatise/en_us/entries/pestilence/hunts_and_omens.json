@@ -1,0 +1,26 @@
+{
+  "name": "Hunts and Omens",
+  "icon": "bromaxpestilence:death_knell_spawn_egg",
+  "category": "bromaxpestilence:progress",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The plague notices who hurts it. Every plague creature you kill marks you a little, and the mark fades day by day. Kill enough and you are $(4)Marked$(): an icon and a warning, and crows follow you.$(br2)At the next dusk, $(l)the plague hunts you$(): waves of its creatures close in from out of sight, every half minute, until the last wave is beaten.",
+      "title": "The Hunt"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Lighting a votive marks you too. A hunt never comes without warning, and only ever at dusk: be somewhere you can hold."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Hurt the plague badly (destroy a nest, fell a Form or a boss, bring down a full-grown Death-Knell) and it may answer with an $(l)Omen$(): a short curse on the world, rung in by a bell, named, and counted down at the top of the screen.$(br2)One at a time, then a rest. A $(l)Reliquary$() keeps its wearer out of them.",
+      "title": "Omens"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)The Dead Walk Faster$(): plague creatures near players are faster.$(li)$(l)Food Sours$(): you get hungry faster.$(li)$(l)Blades Dull$(): every hit wears your weapon more.$(li)$(l)Wounds Fester$(): all healing is halved.$(li)$(l)The Knell Answers$(): more Death-Knells rise from the fallen."
+    }
+  ]
+}

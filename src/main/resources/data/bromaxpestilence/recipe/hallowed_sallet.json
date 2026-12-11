@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "bromaxpestilence:hallowed_steel"
+    }
+  },
+  "result": {
+    "id": "bromaxpestilence:hallowed_sallet",
+    "count": 1
+  }
+}

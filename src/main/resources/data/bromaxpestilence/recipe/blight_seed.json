@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bromaxpestilence:blightmass"
+    },
+    {
+      "item": "minecraft:wheat_seeds"
+    },
+    {
+      "item": "bromaxpestilence:pestilent_ichor"
+    }
+  ],
+  "result": {
+    "id": "bromaxpestilence:blight_seed",
+    "count": 1
+  }
+}

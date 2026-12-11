@@ -230,3 +230,10 @@ Spawns use open floor near the target height (works indoors). Models: tools/ally
 - Tone pass: old beasts' sores became mould spots and their ribs became mange (tools/vanilla_afflicted.py). The Flagellant is robed and no longer whips itself. The Rat King is a heaped knot with leather tails and a crowned king on top.
 - Treatise: tells added for the old mobs; pages added for the 0.11 mobs and the Death-Knell; the Gravewarden has a "Its Tells" page.
 - Tests: everyMoveHasItsWindupAnimation, cowTelegraphsThenTramples, heavyBlowStaggersAWindup (56 total).
+
+### Upload prep (2026-12-10)
+- 0.11 gear had no way to be obtained. Added 37 recipes (Hallowed Steel = 2 iron + gold + Form Remains + quicklime; Blightmass = 2 Form Remains + ichor + rotten flesh; armour/weapons on vanilla patterns; charms; votives; Votive Shrine; Watch Ledger). Numbers are first guesses for Glenn's balance pass.
+- 0.11 charms were in no Curios slot; added a `ring` slot and tagged all of them.
+- Treatise: new entries Plague Zones, Hunts and Omens, What It Learns, Votives and the Ledger, Hallowed Arms, Blightborn; new charms added to Charms.
+- GameTests `everyItemCanBeObtained` (recipe or listed natural/drop) and `everyCharmHasACuriosSlot` (58 total).
+- Gallery: `tools/showcase.py` + `./gradlew runClient -PpestShowcase=<file>` (client/DevPreview gallery mode); shots in art/gallery-0.11.

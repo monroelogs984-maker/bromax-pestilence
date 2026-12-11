@@ -838,6 +838,38 @@ public final class PestilenceTests {
         h.succeed();
     }
 
+    /** Found in the world, dropped, or made by spoiling: everything else in the tab must have a recipe (0.11 shipped gear nobody could make). */
+    private static final java.util.Set<String> NOT_CRAFTED = java.util.Set.of("blighted_soil", "crypt_seal", "dried_garlic", "dried_rosemary", "dried_rue", "dried_sage", "dried_wormwood", "form_remains", "garlic", "heart_of_pestilence", "infested_cobblestone", "infested_dirt", "infested_gravel", "infested_log", "infested_mud", "infested_sand", "infested_stone", "leech_jar", "miasma_well", "pestilent_ichor", "plague_ash", "plague_fungus", "plague_mould", "plague_pit", "plague_scum", "rat_burrow", "rat_crown", "rat_tail", "rat_warren", "rosemary", "rotten_hay", "rotten_planks", "rue", "sage", "shrouded_corpse", "surgeons_steel", "tainted_fish", "tainted_rations", "withered_leaves", "wormwood");
+
+    @GameTest(template = ARENA, batch = "obtainable", timeoutTicks = 20)
+    public static void everyItemCanBeObtained(GameTestHelper h) {
+        var made = new java.util.HashSet<String>();
+        for (var holder : h.getLevel().getRecipeManager().getRecipes()) {
+            var out = holder.value().getResultItem(h.getLevel().registryAccess());
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(out.getItem());
+            if (id.getNamespace().equals(com.bromax.pestilence.Pestilence.MODID)) made.add(id.getPath());
+        }
+        var orphans = com.bromax.pestilence.TabOrder.ORDER.stream()
+                .filter(id -> !id.endsWith("spawn_egg") && !made.contains(id) && !NOT_CRAFTED.contains(id)).toList();
+        h.assertTrue(orphans.isEmpty(), "no way to get: " + orphans);
+        h.succeed();
+    }
+
+    @GameTest(template = ARENA, batch = "charms_slotted", timeoutTicks = 20)
+    public static void everyCharmHasACuriosSlot(GameTestHelper h) {
+        var charms = java.util.List.of("pomander", "physicians_monocle", "plaguebane_amulet", "rat_tail_bracelet", "censer", "toadstone_ring",
+                "gnawing_ring", "abracadabra_amulet", "reliquary", "mould_garland", "bezoar_stone", "mourning_brooch", "vinegar_sponge",
+                "pilgrims_lantern", "blight_seed", "ratcatchers_bell", "physicians_satchel");
+        var slots = java.util.List.of("head", "necklace", "charm", "bracelet", "belt", "ring");
+        var loose = charms.stream().filter(c -> {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.bromax.pestilence.Pestilence.id(c));
+            return slots.stream().noneMatch(sl -> item.builtInRegistryHolder().is(net.minecraft.tags.TagKey.create(
+                    net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("curios", sl))));
+        }).toList();
+        h.assertTrue(loose.isEmpty(), "charms with no Curios slot: " + loose);
+        h.succeed();
+    }
+
     // ---- infestation -----------------------------------------------------------------------------
 
     @GameTest(template = ARENA, batch = "infest_rules", timeoutTicks = 20)

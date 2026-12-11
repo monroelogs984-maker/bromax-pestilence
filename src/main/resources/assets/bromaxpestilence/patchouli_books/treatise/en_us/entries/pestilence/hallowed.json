@@ -1,0 +1,52 @@
+{
+  "name": "Hallowed Arms",
+  "icon": "bromaxpestilence:hallowed_falchion",
+  "category": "bromaxpestilence:arms",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Steel blessed against the plague. $(l)Hallowed Steel$() is forged from iron, gold and quicklime with the remains of a Form you have killed.$(br2)Hallowed weapons deal half again as much to plague creatures. Each piece of armour takes 6% off their blows; the full set makes you immune to Dread, Delirium and Rotting, and the plague never cuts your healing."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_steel",
+      "text": "Two ingots from one set of Form Remains."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_falchion",
+      "text": "Quick and light."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_morning_star",
+      "text": "Slow and heavy. Slows Forms; hits Death-Knells half again as hard."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_bill",
+      "text": "Long reach. A falling strike sets plague creatures alight."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_sallet",
+      "text": "Its visor works as a plague mask."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_brigandine",
+      "text": "The rest of the set is made like iron armour."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_quarrel",
+      "text": "Against plague creatures: a third more damage, and they burn."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bromaxpestilence:hallowed_water",
+      "text": "Throw it: within 3 blocks it heals blight, strips Form hardening and burns the plague's creatures."
+    }
+  ]
+}

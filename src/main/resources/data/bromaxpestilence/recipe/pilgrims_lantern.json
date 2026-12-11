@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:lantern"
+    },
+    {
+      "item": "bromaxpestilence:hallowed_steel"
+    },
+    {
+      "item": "bromaxpestilence:dried_rosemary"
+    }
+  ],
+  "result": {
+    "id": "bromaxpestilence:pilgrims_lantern",
+    "count": 1
+  }
+}

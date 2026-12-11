@@ -1,0 +1,20 @@
+{
+  "name": "Plague Zones",
+  "icon": "bromaxpestilence:plague_ash",
+  "category": "bromaxpestilence:progress",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A nest that reaches stage $(l)III$() claims the land around it: a $(l)Plague Zone$(), which widens every day the nest stands. You are told when you step in and out, and the air turns to a grey-green fog, thicker toward the heart.$(br2)More of the plague's creatures walk inside a zone."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Living in a zone eats at a place. The ground blights and grows mould, ash drifts at its heart, still water scums over, rats dig burrows, the wood and hay of villages rot, and the herds and villagers in it sicken.$(br2)From the $(l)Heralds$() on, healing is weaker in a zone's inner half; from the $(l)Black Death$(), Scourges can rise there at night."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A lit Herb Brazier's smoke keeps all of it off its circle. Destroy the nest and the zone goes with it: mould, ash and scum fade away."
+    }
+  ]
+}

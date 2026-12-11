@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bromaxpestilence:blightmass"
+    },
+    {
+      "item": "minecraft:vine"
+    },
+    {
+      "item": "minecraft:vine"
+    },
+    {
+      "item": "bromaxpestilence:dried_sage"
+    }
+  ],
+  "result": {
+    "id": "bromaxpestilence:mould_garland",
+    "count": 1
+  }
+}

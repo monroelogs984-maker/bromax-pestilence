@@ -2,6 +2,11 @@
   "replace": false,
   "values": [
     "bromaxpestilence:pomander",
-    "bromaxpestilence:physicians_monocle"
+    "bromaxpestilence:physicians_monocle",
+    "bromaxpestilence:bezoar_stone",
+    "bromaxpestilence:mourning_brooch",
+    "bromaxpestilence:vinegar_sponge",
+    "bromaxpestilence:pilgrims_lantern",
+    "bromaxpestilence:blight_seed"
   ]
 }

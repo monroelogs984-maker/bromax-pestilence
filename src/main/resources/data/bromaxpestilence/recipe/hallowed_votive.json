@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:candle"
+    },
+    {
+      "item": "bromaxpestilence:hallowed_steel"
+    },
+    {
+      "item": "bromaxpestilence:dried_rosemary"
+    },
+    {
+      "item": "minecraft:gold_nugget"
+    }
+  ],
+  "result": {
+    "id": "bromaxpestilence:hallowed_votive",
+    "count": 1
+  }
+}

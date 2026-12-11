@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " N ",
+    "NBN",
+    " R "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "B": {
+      "item": "bromaxpestilence:blightmass"
+    },
+    "R": {
+      "item": "bromaxpestilence:rat_tail"
+    }
+  },
+  "result": {
+    "id": "bromaxpestilence:gnawing_ring",
+    "count": 1
+  }
+}

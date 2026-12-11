@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "BBB"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:candle"
+    },
+    "B": {
+      "item": "minecraft:stone_bricks"
+    }
+  },
+  "result": {
+    "id": "bromaxpestilence:votive_shrine",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    " B ",
+    " B "
+  ],
+  "key": {
+    "X": {
+      "item": "bromaxpestilence:blightmass"
+    },
+    "B": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "id": "bromaxpestilence:blightborn_thresher",
+    "count": 1
+  }
+}

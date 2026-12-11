@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " N ",
+    "NTN",
+    " N "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "T": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "result": {
+    "id": "bromaxpestilence:toadstone_ring",
+    "count": 1
+  }
+}

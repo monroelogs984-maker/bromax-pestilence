@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " XX",
+    " SX",
+    "S  "
+  ],
+  "key": {
+    "X": {
+      "item": "bromaxpestilence:hallowed_steel"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "bromaxpestilence:hallowed_bill",
+    "count": 1
+  }
+}

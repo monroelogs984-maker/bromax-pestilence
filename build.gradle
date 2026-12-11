@@ -20,6 +20,11 @@ runs {
     }
     client {
         // ./gradlew runClient -PpestPreview: opens the "preview" world and screenshots the worn curios (client/DevPreview)
+        // ./gradlew runClient -PpestShowcase=<file>: opens "preview" and shoots one gallery picture per line of the file
+        if (project.hasProperty('pestShowcase')) {
+            systemProperty 'pestilence.showcase', project.property('pestShowcase')
+            programArguments.addAll '--quickPlaySingleplayer', 'preview'
+        }
         if (project.hasProperty('pestPreview')) {
             systemProperty 'pestilence.preview', 'true'
             programArguments.addAll '--quickPlaySingleplayer', 'preview'

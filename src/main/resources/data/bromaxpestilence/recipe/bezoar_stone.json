@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:flint"
+    },
+    {
+      "item": "bromaxpestilence:dried_rue"
+    },
+    {
+      "item": "bromaxpestilence:dried_garlic"
+    },
+    {
+      "item": "bromaxpestilence:pestilent_ichor"
+    }
+  ],
+  "result": {
+    "id": "bromaxpestilence:bezoar_stone",
+    "count": 1
+  }
+}
