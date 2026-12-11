@@ -22,6 +22,13 @@
       "type": "patchouli:text",
       "title": "Miasma Well",
       "text": "From the $(l)Black Death$() on. A stone ring full of green sludge that breathes miasma clouds and spreads the Blight fastest of all. Go masked."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:death_knell",
+      "name": "Death-Knell",
+      "scale": 0.7,
+      "text": "A ragged bell-post raised where a plague creature fell. It tolls, calls its kin, and at stage IV plants a nest. Break it to heal the blight."
     }
   ]
 }

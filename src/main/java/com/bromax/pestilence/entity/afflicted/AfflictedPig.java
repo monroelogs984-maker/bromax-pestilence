@@ -39,4 +39,18 @@ public class AfflictedPig extends AfflictedMob {
     @Override protected SoundEvent hurt() { return SoundEvents.PIG_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.PIG_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.PIG_STEP; }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("toss", 12, 120, 0, 2.8, net.minecraft.sounds.SoundEvents.PIG_HURT, (l, t) -> {
+                    if (distanceTo(t) < 3.4 && t.hurt(damageSources().mobAttack(this), 3f)) {
+                        t.push(0, 0.65, 0);
+                        t.hurtMarked = true;
+                        t.knockback(0.8, getX() - t.getX(), getZ() - t.getZ());
+                    }
+                }));
+    }
 }

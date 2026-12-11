@@ -34,4 +34,17 @@ public class AfflictedHorse extends AfflictedMob {
     @Override protected SoundEvent hurt() { return SoundEvents.HORSE_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.HORSE_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.HORSE_STEP; }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("rear", 18, 120, 0, 3.5, net.minecraft.sounds.SoundEvents.HORSE_ANGRY, (l, t) -> {
+                    var at = position().add(getLookAngle().multiply(1, 0, 1).normalize().scale(1.2));
+                    burst(l, at, 2.5, 6f, 1.2);
+                    l.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, at.x, at.y + 0.1, at.z, 20, 1.0, 0.1, 1.0, 0.02);
+                    playSound(net.minecraft.sounds.SoundEvents.HORSE_LAND, 1.5f, 0.6f);
+                }));
+    }
 }

@@ -25,30 +25,25 @@ public class AfflictedWolf extends AfflictedMob {
         return base(18, 0.32, 4);
     }
 
-    @Override
-    public void setTarget(@Nullable LivingEntity target) {
-        boolean newPrey = target != null && getTarget() == null;
-        super.setTarget(target);
-        if (newPrey && howlCooldown <= 0 && !level().isClientSide) howl(target);
-    }
-
-    private void howl(LivingEntity prey) {
-        howlCooldown = 400;
-        playSound(SoundEvents.WOLF_HOWL, 2f, 0.7f);
-        for (AfflictedMob pack : level().getEntitiesOfClass(AfflictedMob.class, getBoundingBox().inflate(16))) {
-            pack.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 120, 0));
-            if (pack.getTarget() == null && pack != this) pack.setTarget(prey);
-        }
-    }
-
-    @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        if (howlCooldown > 0) howlCooldown--;
-    }
-
     @Override protected SoundEvent ambient() { return SoundEvents.WOLF_GROWL; }
     @Override protected SoundEvent hurt() { return SoundEvents.WOLF_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.WOLF_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.WOLF_STEP; }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("howl", 20, 400, 0, 16, net.minecraft.sounds.SoundEvents.WOLF_HOWL, (l, t) -> {
+                    for (AfflictedMob pack : l.getEntitiesOfClass(AfflictedMob.class, getBoundingBox().inflate(16))) {
+                        pack.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 120, 0));
+                        if (pack.getTarget() == null) pack.setTarget(t);
+                    }
+                }).when(t -> !level().getEntitiesOfClass(AfflictedMob.class, getBoundingBox().inflate(16), w -> w != this).isEmpty()),
+                com.bromax.pestilence.entity.ai.Move.of("lunge", 6, 70, 3, 7, net.minecraft.sounds.SoundEvents.WOLF_GROWL, (l, t) -> {
+                    setDeltaMovement(getDeltaMovement().add(0, 0.35, 0));
+                    dash(t, 8, 4f, 0.5f);
+                }));
+    }
 }

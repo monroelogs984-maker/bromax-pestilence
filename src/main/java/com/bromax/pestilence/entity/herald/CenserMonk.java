@@ -28,4 +28,16 @@ public class CenserMonk extends HeraldMob {
         MiasmaCloud.spawn(level, getX(), getY(), getZ(), 2.5f, 140);
         if (PestilenceData.phase(level) >= Phase.OUTBREAK) Blight.spread(level, blockPosition(), 3, 2);
     }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("sweep", 16, 200, 0, 3.6, net.minecraft.sounds.SoundEvents.CHAIN_STEP, (l, t) -> {
+                    burst(l, position(), 3.2, 3f, 0.6);
+                    ring(l, position(), 3.2, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE);
+                    com.bromax.pestilence.entity.MiasmaCloud.spawn(l, getX(), getY(), getZ(), 3f, 100);
+                }));
+    }
 }

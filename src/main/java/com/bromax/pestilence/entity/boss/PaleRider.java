@@ -62,25 +62,12 @@ public class PaleRider extends PlagueBoss {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (!(level() instanceof ServerLevel level)) return;
-        if (tickCount % 300 == 0) toll(level);
         LivingEntity target = getTarget();
         if (target == null) return;
         float hp = getHealth() / getMaxHealth();
         if (calls == 0 && hp < 0.75f || calls == 1 && hp < 0.5f || calls == 2 && hp < 0.25f) {
             calls++;
             callTheHost(level, target);
-        }
-        double dist = distanceToSqr(target);
-        if (tickCount % 40 == 0 && dist > 64 && hasLineOfSight(target)) shoot(level, target);
-        if (tickCount % 200 == 100 && onGround() && dist > 16) {
-            Vec3 charge = target.position().subtract(position()).normalize().scale(1.4);
-            setDeltaMovement(charge.x, 0.2, charge.z);
-            playSound(SoundEvents.HORSE_ANGRY, 2f, 0.6f);
-        }
-        if (hp < 0.5f && tickCount % 200 == 0) {
-            for (int i = 0; i < 3; i++) {
-                MiasmaCloud.spawn(level, target.getX() + random.nextGaussian() * 6, target.getY(), target.getZ() + random.nextGaussian() * 6, 2.5f, 200);
-            }
         }
     }
 
@@ -91,11 +78,12 @@ public class PaleRider extends PlagueBoss {
         }
     }
 
-    private void shoot(ServerLevel level, LivingEntity target) {
+    private void shoot(ServerLevel level, LivingEntity target, float yawOffset) {
         Arrow arrow = new Arrow(level, this, new ItemStack(Items.ARROW), null);
         arrow.getPersistentData().putBoolean(ROT_ARROW, true);
         arrow.setBaseDamage(5);
-        double dx = target.getX() - getX(), dz = target.getZ() - getZ();
+        double dx0 = target.getX() - getX(), dz0 = target.getZ() - getZ();
+        double r = Math.toRadians(yawOffset), dx = dx0 * Math.cos(r) - dz0 * Math.sin(r), dz = dx0 * Math.sin(r) + dz0 * Math.cos(r);
         double dy = target.getY(0.33) - arrow.getY() + Math.sqrt(dx * dx + dz * dz) * 0.2;
         arrow.shoot(dx, dy, dz, 2.0f, 4f);
         level.addFreshEntity(arrow);
@@ -131,4 +119,22 @@ public class PaleRider extends PlagueBoss {
     @Override protected SoundEvent hurt() { return SoundEvents.SKELETON_HORSE_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.SKELETON_HORSE_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.HORSE_GALLOP; }
+
+    // ---- special moves (see ai/Move): every attack has a tell ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("toll", 30, 300, 0, 32, SoundEvents.BELL_RESONATE, (l, t) -> toll(l)).blind(),
+                com.bromax.pestilence.entity.ai.Move.of("volley", 20, 70, 8, 40, SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), (l, t) -> {
+                    for (int i = -1; i <= 1; i++) shoot(l, t, i * 6f);
+                }),
+                com.bromax.pestilence.entity.ai.Move.of("ride_down", 20, 160, 4, 24, SoundEvents.HORSE_ANGRY, (l, t) -> dash(t, 24, 9f, 2f)),
+                com.bromax.pestilence.entity.ai.Move.of("miasma_rain", 30, 240, 0, 32, SoundEvents.WITHER_AMBIENT, (l, t) -> {
+                    for (int i = 0; i < 3; i++) {
+                        double a = random.nextDouble() * Math.PI * 2, d = 3 + random.nextDouble() * 3;
+                        MiasmaCloud.spawn(l, t.getX() + Math.cos(a) * d, t.getY(), t.getZ() + Math.sin(a) * d, 2.5f, 200);
+                    }
+                }).when(t -> getHealth() < getMaxHealth() / 2).blind());
+    }
 }

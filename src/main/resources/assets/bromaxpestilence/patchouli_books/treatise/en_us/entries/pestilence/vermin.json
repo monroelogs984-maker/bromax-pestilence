@@ -10,6 +10,12 @@
     },
     {
       "type": "patchouli:entity",
+      "entity": "bromaxpestilence:plague_rat",
+      "name": "Plague Rat",
+      "text": "Rats circle and come at you from all sides. Each bites, darts off, and comes back in."
+    },
+    {
+      "type": "patchouli:entity",
       "entity": "bromaxpestilence:sewer_rat",
       "name": "Sewer Rat",
       "text": "Big, tough, and found below ground."
@@ -37,6 +43,18 @@
       "entity": "bromaxpestilence:carrion_crow",
       "name": "Carrion Crow",
       "text": "Circles the dead. Where there are crows, there are bodies."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:carrion_kite",
+      "name": "Carrion Kite",
+      "text": "Circles high, shrieks, hangs a moment, then dives straight at you. Sidestep or meet it with a blade."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:bloated_carp",
+      "name": "Bloated Carp",
+      "text": "Bites swimmers in rivers and swamps, and bursts into miasma when it dies."
     }
   ]
 }

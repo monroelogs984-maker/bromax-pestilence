@@ -65,4 +65,9 @@ public class AfflictedLlama extends AfflictedMob {
     @Override protected SoundEvent hurt() { return SoundEvents.LLAMA_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.LLAMA_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.LLAMA_STEP; }
+
+    @Override
+    public boolean pauseChase() {
+        return super.pauseChase() || isRearing();
+    }
 }

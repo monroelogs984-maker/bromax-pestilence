@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "When a Rat Warren grows to its fourth stage, from Rat Season on, a $(l)Rat King$() may tear loose from it: rats knotted by their tails, crowned in bone.$(br2)It squeals up rats and rams its prey, and as it weakens it sheds whole swarms. Fire hurts it more than most. Its crown keeps the rats off whoever wears it."
+      "text": "When a Rat Warren grows to its fourth stage, from Rat Season on, a $(l)Rat King$() may tear loose from it: a heap of rats knotted by their tails, crowned in bone.$(br2)It throws its head back to squeal up more rats, and drops low before it rams. As it weakens it sheds whole swarms. Fire hurts it more than most. Its crown keeps the rats off whoever wears it."
     },
     {
       "type": "patchouli:entity",

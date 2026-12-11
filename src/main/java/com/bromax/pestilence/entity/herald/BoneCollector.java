@@ -94,4 +94,21 @@ public class BoneCollector extends HeraldMob {
         super.readAdditionalSaveData(tag);
         carried = tag.getInt("carried");
     }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("hurl", 10, 100, 4, 12, net.minecraft.sounds.SoundEvents.SKELETON_SHOOT, (l, t) -> {
+                    var from = getEyePosition();
+                    var to = t.getEyePosition();
+                    var bone = new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE));
+                    for (int i = 0; i <= 10; i++) {
+                        var p = from.lerp(to, i / 10.0);
+                        l.sendParticles(bone, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+                    }
+                    if (hasLineOfSight(t)) t.hurt(damageSources().mobAttack(this), 3f);
+                }));
+    }
 }

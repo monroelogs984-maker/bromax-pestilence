@@ -58,16 +58,6 @@ public class RatKing extends PlagueBoss {
             spawn(level, ModRegistry.RAT_SWARM.get(), 1);
             spawn(level, ModRegistry.SEWER_RAT.get(), 3);
         }
-        if (getTarget() == null) return;
-        if (tickCount % 200 == 0 && level.getEntitiesOfClass(PlagueRat.class, new AABB(blockPosition()).inflate(16)).size() < 6) {
-            playSound(SoundEvents.SILVERFISH_AMBIENT, 2f, 0.6f);
-            spawn(level, ModRegistry.PLAGUE_RAT.get(), 2);
-        }
-        if (tickCount % 160 == 0 && onGround() && distanceToSqr(getTarget()) > 9) {
-            Vec3 ram = getTarget().position().subtract(position()).normalize().scale(1.1);
-            setDeltaMovement(ram.x, 0.3, ram.z);
-            playSound(SoundEvents.RAVAGER_ROAR, 0.8f, 1.8f);
-        }
     }
 
     private void spawn(ServerLevel level, EntityType<? extends Mob> type, int count) {
@@ -106,5 +96,15 @@ public class RatKing extends PlagueBoss {
     /** Spawned once by a Rat Warren reaching stage IV (from Rat Season). */
     public static int minimumPhase() {
         return Phase.RAT_SEASON;
+    }
+
+    // ---- special moves (see ai/Move): every attack has a tell ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("squeal", 20, 200, 0, 16, SoundEvents.SILVERFISH_AMBIENT, (l, t) -> spawn(l, ModRegistry.PLAGUE_RAT.get(), 2))
+                        .when(t -> level().getEntitiesOfClass(PlagueRat.class, getBoundingBox().inflate(16)).size() < 6).blind(),
+                com.bromax.pestilence.entity.ai.Move.of("ram", 16, 140, 3, 12, SoundEvents.RAVAGER_ROAR, (l, t) -> dash(t, 14, 6f, 1.4f)));
     }
 }

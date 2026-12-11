@@ -926,4 +926,67 @@ public final class PestilenceTests {
         h.assertTrue(knights == 1, "expected one knight, got " + knights);
         h.succeed();
     }
+
+    // ---- special moves and smarter chasing ----------------------------------------------------------
+
+    @GameTest(template = ARENA, batch = "moves_animated", timeoutTicks = 20)
+    public static void everyMoveHasItsWindupAnimation(GameTestHelper h) {
+        reset(h, 9);
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            if (!id.getNamespace().equals(com.bromax.pestilence.Pestilence.MODID)) continue;
+            var e = type.create(h.getLevel());
+            if (!(e instanceof com.bromax.pestilence.entity.afflicted.AfflictedMob mob)) continue;
+            String json = "";
+            try (var in = PestilenceTests.class.getResourceAsStream("/assets/bromaxpestilence/animations/entity/" + id.getPath() + ".animation.json")) {
+                if (in != null) json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (java.io.IOException ignored) { }
+            for (String m : mob.moveNames()) if (!json.contains("\"action." + m + "\"")) missing.add(id.getPath() + ":" + m);
+            e.discard();
+        }
+        h.assertTrue(missing.isEmpty(), "moves without a wind-up animation: " + missing);
+        h.succeed();
+    }
+
+    @GameTest(template = ARENA, batch = "move_lands", timeoutTicks = 200)
+    public static void cowTelegraphsThenTramples(GameTestHelper h) {
+        reset(h, 4);
+        var cow = h.spawn(com.bromax.pestilence.ModRegistry.AFFLICTED_COW.get(), new BlockPos(1, 2, 8));
+        ServerPlayer p = player(h, 14, 8);
+        p.moveTo(p.getX(), p.getY() + 1, p.getZ());
+        cow.setTarget(p);
+        boolean[] wound = {false};
+        h.onEachTick(() -> { if (cow.isWindingUp()) wound[0] = true; });
+        float hp = p.getHealth();
+        h.succeedWhen(() -> {
+            h.assertTrue(wound[0], "the cow never wound up: target " + cow.getTarget() + " dist " + cow.distanceTo(p) + " sight " + cow.hasLineOfSight(p) + " noAi " + cow.isNoAi() + " ticks " + cow.tickCount + " moves " + cow.moveNames() + " creative " + p.isCreative());
+            h.assertTrue(p.getHealth() < hp, "the trample did not land");
+            p.discard();
+            clean(h);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = "move_stagger", timeoutTicks = 200)
+    public static void heavyBlowStaggersAWindup(GameTestHelper h) {
+        reset(h, 4);
+        var cow = h.spawn(com.bromax.pestilence.ModRegistry.AFFLICTED_COW.get(), new BlockPos(1, 2, 8));
+        ServerPlayer p = player(h, 14, 8);
+        p.moveTo(p.getX(), p.getY() + 1, p.getZ());
+        cow.setTarget(p);
+        boolean[] staggered = {false};
+        h.onEachTick(() -> {
+            if (!staggered[0] && cow.isWindingUp() && cow.isAlive()) {
+                cow.invulnerableTime = 0;
+                cow.hurt(h.getLevel().damageSources().playerAttack(p), cow.getMaxHealth() * 0.3f);
+                staggered[0] = !cow.isWindingUp();
+                h.assertTrue(staggered[0], "a heavy blow did not stagger the wind-up");
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(staggered[0], "the cow never wound up");
+            p.discard();
+            clean(h);
+        });
+    }
 }

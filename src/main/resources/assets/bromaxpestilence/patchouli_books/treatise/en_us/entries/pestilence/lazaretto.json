@@ -13,7 +13,12 @@
       "entity": "bromaxpestilence:gravewarden",
       "name": "The Gravewarden",
       "scale": 0.45,
-      "text": "Its cleaver catches everyone near its target; it leaps on those who hang back; it makes the dead rise all at once. A lit brazier in the crypt halves its strength."
+      "text": "The crypt's keeper. Every blow has a tell; learn them. A lit brazier in the crypt halves its strength."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Its Tells",
+      "text": "$(li)Arms raised high: the dead rise, all at once.$(li)Crouching low: it leaps on those who hang back, and slams where it lands.$(li)Fist raised up close: it slams the ground around it.$(li)Wounded, head thrown back: miasma gathers in a ring around it.$(br2)Hit it hard enough mid-tell and it falters."
     }
   ]
 }

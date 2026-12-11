@@ -84,4 +84,9 @@ public class Mouldhusk extends FormMob {
     @Override protected SoundEvent ambient() { return SoundEvents.SNIFFER_IDLE; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.SNIFFER_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.SNIFFER_DEATH; }
+
+    @Override
+    public boolean pauseChase() {
+        return swell > 0;
+    }
 }

@@ -46,4 +46,18 @@ public class Penitent extends HeraldMob {
         }
         return super.hurt(source, amount);
     }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("shove", 14, 140, 0, 3, net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, (l, t) -> {
+                    if (distanceTo(t) < 3.6 && t.hurt(damageSources().mobAttack(this), 4f)) {
+                        t.knockback(2.4, getX() - t.getX(), getZ() - t.getZ());
+                        if (t instanceof net.minecraft.world.entity.player.Player p && p.isBlocking()) p.disableShield();
+                    }
+                    playSound(net.minecraft.sounds.SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 1f, 0.7f);
+                }));
+    }
 }

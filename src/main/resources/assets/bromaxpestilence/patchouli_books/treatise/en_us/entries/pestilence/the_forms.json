@@ -28,7 +28,7 @@
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:gnawing_mass",
       "name": "Gnawing Mass",
-      "text": "Bubonic. Rats holding one shape; every quarter of its health it loses, some break away as loose rats."
+      "text": "Bubonic. Rats holding one shape; every quarter of its health it loses, some break away as loose rats. Up close it heaves and squeals, then pours over you."
     },
     {
       "type": "patchouli:entity",
@@ -41,7 +41,7 @@
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:blackened",
       "name": "The Blackened",
-      "text": "Septicemic. Quick; its blows sap your strength, and the ground it crosses blights.",
+      "text": "Septicemic. Quick; its blows sap your strength, and the ground it crosses blights. Swing at it and it may hop aside in a puff of soot.",
       "scale": 0.7
     },
     {

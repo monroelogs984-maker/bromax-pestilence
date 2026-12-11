@@ -87,4 +87,9 @@ public class ChokingShade extends FormMob {
     @Override protected SoundEvent ambient() { return SoundEvents.VEX_AMBIENT; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.VEX_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.VEX_DEATH; }
+
+    @Override
+    public boolean pauseChase() {
+        return inhale > 0;
+    }
 }

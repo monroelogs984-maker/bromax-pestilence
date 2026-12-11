@@ -12,26 +12,26 @@
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:plague_bearer",
       "name": "Plague Bearer",
-      "text": "Rings a handbell you will hear long before you see it, and leaves bodies behind. Burn them.",
+      "text": "Rings a handbell you will hear long before you see it, and leaves bodies behind. Burn them. Raising the bell high, it tolls Dread into those nearby.",
       "scale": 0.8
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:gravedigger",
       "name": "Gravedigger",
-      "text": "Tends the dead with its shovel: corpses it reaches rise far sooner."
+      "text": "Tends the dead with its shovel: corpses it reaches rise far sooner. Draws its shovel back to fling grave dirt in your eyes."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:flagellant",
       "name": "Flagellant",
-      "text": "Whips itself, and every Herald and Afflicted near it grows stronger and faster. Kill it first."
+      "text": "A hooded zealot with a scourge. Its chant makes nearby Heralds and Afflicted stronger and faster: kill it first. Its long whip drags you in."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:censer_monk",
       "name": "Censer Monk",
-      "text": "Its censer leaves miasma behind it and blights the ground it walks."
+      "text": "Its censer leaves miasma behind it and blights the ground it walks. Winds back to swing the censer round in a wide, smoking arc."
     },
     {
       "type": "patchouli:entity",
@@ -43,13 +43,13 @@
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:mourner",
       "name": "Mourner",
-      "text": "Weeps, and fills those near it with $(l)Dread$(): no running."
+      "text": "Weeps, and fills those near it with $(l)Dread$(): no running. Raises its arms before it wails, which weakens and slows everything near it."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:bone_collector",
       "name": "Bone Collector",
-      "text": "Steals the dead and carries them to the nests, which grow on them. Killing it drops what it carried."
+      "text": "Steals the dead and carries them to the nests, which grow on them. Killing it drops what it carried. Lifts its arm to hurl bones from a distance."
     },
     {
       "type": "patchouli:entity",
@@ -62,6 +62,34 @@
       "entity": "bromaxpestilence:pustule",
       "name": "Pustule",
       "text": "Never moves. Strike it up close, or stand by it once swollen, and it bursts into miasma. Shoot it.",
+      "scale": 0.8
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:herald_captain",
+      "name": "Herald Captain",
+      "text": "Carries the black standard: plague creatures near it fight harder. Lifts the banner and sounds a horn to rally the rest onto you. Kill it first.",
+      "scale": 0.8
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:penitent",
+      "name": "Penitent",
+      "text": "Hides behind a great board of penance; blows from the front glance off. Get round it. Braces, then shoves you back and knocks your shield aside.",
+      "scale": 0.8
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:plague_alchemist",
+      "name": "Plague Alchemist",
+      "text": "Holds up a flask for a second, then lobs it: a pall of miasma hangs where it lands. Rush it; up close it only flails.",
+      "scale": 0.8
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:body_snatcher",
+      "name": "Body Snatcher",
+      "text": "Hunts players left alone, makes no sound, and hits harder on the badly hurt. Between hunts it bags the dead. Travel together.",
       "scale": 0.8
     }
   ]

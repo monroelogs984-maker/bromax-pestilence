@@ -67,4 +67,19 @@ public class PlagueBearer extends HeraldMob {
     public void setTarget(net.minecraft.world.entity.LivingEntity target) {
         super.setTarget(target instanceof Player || target instanceof net.minecraft.world.entity.npc.AbstractVillager ? target : null);
     }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("toll", 20, 300, 0, 8, net.minecraft.sounds.SoundEvents.BELL_BLOCK, (l, t) -> {
+                    for (var p : l.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, getBoundingBox().inflate(6), p -> !p.isCreative() && !p.isSpectator())) {
+                        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.bromax.pestilence.ModRegistry.DREAD, 100, 0));
+                        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 100, 0));
+                    }
+                    ring(l, position(), 6, net.minecraft.core.particles.ParticleTypes.ASH);
+                    playSound(net.minecraft.sounds.SoundEvents.BELL_RESONATE, 2f, 0.6f);
+                }));
+    }
 }

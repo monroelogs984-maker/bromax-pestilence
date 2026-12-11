@@ -54,8 +54,37 @@ public class GnawingMass extends FormMob {
         }
     }
 
+    private int swell;
+    private int engulfCooldown = 100;
+
+    /** Engulf: it swells and seethes for a second (squealing, heaving), then pours over its prey: a bite, and rats cling on (slowness). */
     @Override
-    protected void formTick(ServerLevel level) {}
+    protected void formTick(ServerLevel level) {
+        if (engulfCooldown > 0) engulfCooldown--;
+        var target = getTarget();
+        if (swell > 0) {
+            getNavigation().stop();
+            if (target != null) getLookControl().setLookAt(target);
+            if (swell % 4 == 0) {
+                level.sendParticles(ParticleTypes.POOF, getX(), getY() + getBbHeight() * 0.6, getZ(), 4, 0.4, 0.3, 0.4, 0.02);
+                playSound(SoundEvents.SILVERFISH_AMBIENT, 1f, 0.6f + random.nextFloat() * 0.3f);
+            }
+            if (--swell == 0 && target != null && distanceTo(target) < 3.5) {
+                var t = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+                setDeltaMovement(t.x * 0.5, 0.25, t.z * 0.5);
+                if (target.hurt(damageSources().mobAttack(this), (float) getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.8f)) {
+                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60 + 20 * tier(), 1));
+                    onHit(target);
+                }
+                level.sendParticles(ParticleTypes.POOF, target.getX(), target.getY() + 0.5, target.getZ(), 20, 0.5, 0.5, 0.5, 0.05);
+            }
+            return;
+        }
+        if (target != null && engulfCooldown <= 0 && distanceTo(target) < 3 && hasLineOfSight(target)) {
+            swell = 20;
+            engulfCooldown = 160;
+        }
+    }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -72,4 +101,9 @@ public class GnawingMass extends FormMob {
     @Override protected SoundEvent ambient() { return SoundEvents.SILVERFISH_AMBIENT; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.SILVERFISH_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.SILVERFISH_DEATH; }
+
+    @Override
+    public boolean pauseChase() {
+        return swell > 0;
+    }
 }

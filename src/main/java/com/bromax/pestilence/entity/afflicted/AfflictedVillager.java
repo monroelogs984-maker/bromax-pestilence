@@ -48,4 +48,17 @@ public class AfflictedVillager extends AfflictedMob {
     @Override protected SoundEvent hurt() { return SoundEvents.VILLAGER_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.VILLAGER_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.ZOMBIE_VILLAGER_STEP; }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("clutch", 14, 160, 0, 2.6, net.minecraft.sounds.SoundEvents.ZOMBIE_VILLAGER_AMBIENT, (l, t) -> {
+                    if (distanceTo(t) < 3.2 && t.hurt(damageSources().mobAttack(this), 3f)) {
+                        t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+                        com.bromax.pestilence.Dangers.attrition(this, t);
+                    }
+                }));
+    }
 }

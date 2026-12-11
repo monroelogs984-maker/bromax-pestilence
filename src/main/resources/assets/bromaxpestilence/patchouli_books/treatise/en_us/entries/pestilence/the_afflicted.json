@@ -6,50 +6,68 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "What rises is hostile, immune to the plague, and its blows can pass the sickness on. Flies follow the Afflicted everywhere: you will see them before they see you.$(br2)Each beast keeps a trick from its old life."
+      "text": "What rises is hostile, immune to the plague, and its blows can pass the sickness on. Flies follow the Afflicted everywhere: you will see them before they see you.$(br2)They hunt in packs, spreading out to come at you from several sides, and they walk around a raised shield. Each beast keeps a trick from its old life, and every trick has a $(l)tell$(): it stops, stiffens and puffs dust before it strikes. Hit it hard while it winds up and you may knock it out of the move."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:afflicted_cow",
       "name": "Afflicted Cow",
-      "text": "Slow and heavy. Bursts into a miasma cloud when it dies."
+      "text": "Slow and heavy. Lowers its head and paws the ground, then tramples in a straight line: step aside. Bursts into a miasma cloud when it dies."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:afflicted_pig",
       "name": "Afflicted Pig",
-      "text": "Wounded badly, it shrieks and goes into a frenzy."
+      "text": "Tucks its head down before it tosses you into the air. Wounded badly, it shrieks and goes into a frenzy."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:afflicted_sheep",
       "name": "Afflicted Sheep",
-      "text": "Its rotten fleece sheds miasma when struck."
+      "text": "Its rotten fleece sheds miasma when struck. Hurt it and it may shudder, then shake off a cloud of fleas."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:afflicted_chicken",
       "name": "Afflicted Chicken",
-      "text": "Weak alone. Never alone."
+      "text": "Weak alone. Never alone. Flaps its wings, then flutters at you from a few blocks off."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:afflicted_horse",
       "name": "Afflicted Horse",
       "scale": 0.6,
-      "text": "Its kick throws you through the air."
+      "text": "Rears up on its hind legs, then stamps down: everything in front of it is thrown."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:afflicted_wolf",
       "name": "Afflicted Wolf",
-      "text": "Howls when it finds prey, and every Afflicted nearby joins the hunt."
+      "text": "Throws its head back and howls, and every Afflicted nearby speeds up and joins the hunt. Crouches before it lunges."
     },
     {
       "type": "patchouli:entity",
       "entity": "bromaxpestilence:afflicted_villager",
       "name": "Afflicted Villager",
-      "text": "Opens doors, and never stops coughing: stand too close without a mask and you may catch pneumonic plague from it."
+      "text": "Opens doors and never stops coughing: stand close unmasked and you may catch pneumonic plague. Reaches out before it grabs; its grip slows you."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:afflicted_fox",
+      "name": "Afflicted Fox",
+      "text": "Bites and runs, then comes back. Meet it with your weapon already up."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:afflicted_goat",
+      "name": "Afflicted Goat",
+      "text": "Stops, lowers its head and scrapes the ground, then charges straight. Step aside and it runs on past."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "bromaxpestilence:afflicted_llama",
+      "name": "Afflicted Llama",
+      "text": "Rears its head back, then spits a foul gob from range. Close in and it only bites."
     }
   ]
 }

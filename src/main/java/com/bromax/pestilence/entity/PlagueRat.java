@@ -35,7 +35,8 @@ import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Small, fast, fragile carrier. Its bite can pass the plague on; it runs from cats. From the Murrain on it hunts chickens and rabbits too. */
-public class PlagueRat extends Monster implements GeoEntity, PhaseGated {
+public class PlagueRat extends Monster implements GeoEntity, PhaseGated, com.bromax.pestilence.entity.ai.PackChaseGoal.Pause {
+    private int dart;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public PlagueRat(EntityType<? extends Monster> type, Level level) {
@@ -56,7 +57,7 @@ public class PlagueRat extends Monster implements GeoEntity, PhaseGated {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Cat.class, 8f, 1.0, 1.3));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Ocelot.class, 8f, 1.0, 1.3));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+        goalSelector.addGoal(2, new com.bromax.pestilence.entity.ai.PackChaseGoal(this, 1.2));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -79,6 +80,12 @@ public class PlagueRat extends Monster implements GeoEntity, PhaseGated {
     @Override
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
+        // bite and dart back: it scurries off for a moment before coming in again
+        if (hit) {
+            dart = 16 + random.nextInt(10);
+            var away = position().subtract(target.position()).multiply(1, 0, 1).normalize().scale(4);
+            getNavigation().moveTo(getX() + away.x, getY(), getZ() + away.z, 1.4);
+        }
         if (hit && target instanceof LivingEntity living && !Plague.verminWarded(living)) Plague.tryContactInfect(living, PestConfig.RAT_BITE_CHANCE.get(), Disease.BUBONIC);
         return hit;
     }
@@ -112,5 +119,16 @@ public class PlagueRat extends Monster implements GeoEntity, PhaseGated {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
+    }
+
+    @Override
+    public boolean pauseChase() {
+        return dart > 0;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (dart > 0) dart--;
     }
 }

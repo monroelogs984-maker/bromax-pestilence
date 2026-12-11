@@ -15,7 +15,7 @@ GeckoLib's head-turn *replaces* the "head" bone's rotation, so every model gets 
 pivot bone with the actual head parts in a "skull" child, which keeps vanilla's base angles and
 carries the idle/bite animations.
 
-Textures are the vanilla ones read from the client jar, sickened: drained colour, sores, exposed
+Textures are the vanilla ones read from the client jar, sickened: drained colour, mould, mange (no sores or wounds; tone rule), exposed
 ribs, yellow-green eyes, and a strip appended at the bottom for buboes and tusks.
 """
 import math
@@ -32,10 +32,10 @@ JAR = os.path.expanduser('~/.gradle/caches/neoformruntime/artifacts/minecraft_1.
 SCRATCH = os.environ.get('TMPDIR', '/tmp')
 
 SICK_TINT = (107, 115, 48)
-BUBO = [(42, 28, 34, 255), (58, 40, 48, 255), (30, 20, 26, 255)]
+BUBO = [(74, 90, 60, 255), (96, 112, 72, 255), (58, 70, 48, 255)]          # mould clumps (tone rule: no sores)
 BONE = (216, 207, 184, 255)
 GLOW = (212, 217, 74, 255)
-SORE = [(140, 138, 58, 255), (110, 42, 36, 255)]
+SORE = [(104, 118, 66, 255), (52, 46, 40, 255)]                            # mould spot with a soot edge
 EXTRA_ROWS = 16
 
 
@@ -149,16 +149,16 @@ def darken(img, x, y, f):
 
 
 def ribs(img, rect, along='rows'):
-    """Exposed ribs across a flank rect: dark lines every 2px over the middle of the body."""
+    """Mange over a flank (it used to be exposed ribs; Glenn's tone rule is mould and mange, not wounds):
+    a few irregular darker, thinner patches of coat."""
     x0, y0, w, h = rect
-    if along == 'rows':     # body length runs down the rect (rotated vanilla bodies)
-        for y in range(y0 + int(h * 0.25), y0 + int(h * 0.72), 2):
-            for x in range(x0 + int(w * 0.2), x0 + int(w * 0.8)):
-                darken(img, x, y, 0.55)
-    else:                   # body length runs across the rect
-        for x in range(x0 + int(w * 0.25), x0 + int(w * 0.72), 2):
-            for y in range(y0 + int(h * 0.2), y0 + int(h * 0.8)):
-                darken(img, x, y, 0.55)
+    rng = random.Random(x0 * 131 + y0)
+    for _ in range(3):
+        x, y = x0 + rng.randrange(w), y0 + int(h * 0.2) + rng.randrange(max(1, int(h * 0.6)))
+        for _ in range(7):
+            if x0 <= x < x0 + w and y0 <= y < y0 + h:
+                darken(img, x, y, 0.72)
+            x += rng.choice((-1, 0, 1)); y += rng.choice((-1, 0, 1))
 
 
 def sores(img, rect, rng, n):
@@ -269,7 +269,7 @@ def pig():
     img = sicken(jar_png('entity/pig/pig'), rng)
     body = faces(28, 8, 10, 16, 8)
     for f in ('east', 'west', 'north'):
-        patches(img, body[f], rng, 4, color=(110, 72, 70, 255))
+        patches(img, body[f], rng, 4, color=(92, 100, 64, 255))
         sores(img, body[f], rng, 3)
     glow_eyes(img, faces(0, 0, 8, 8, 8)['north'], upper=0.6)
     write('afflicted_pig', bones, extend(img, rng))
@@ -326,9 +326,9 @@ def chicken():
     img = sicken(jar_png('entity/chicken'), rng, 0.8)
     body = faces(0, 9, 6, 8, 6)
     for f in ('east', 'west', 'north', 'south'):
-        patches(img, body[f], rng, 3, color=(196, 139, 134, 255))     # plucked raw skin
+        patches(img, body[f], rng, 3, color=(70, 62, 56, 255))         # soot-matted feathers
     wing = faces(24, 13, 1, 4, 6)
-    patches(img, wing['east'], rng, 2, color=(196, 139, 134, 255))
+    patches(img, wing['east'], rng, 2, color=(70, 62, 56, 255))
     glow_eyes(img, faces(0, 0, 4, 6, 3)['north'], upper=0.6)
     write('afflicted_chicken', bones, extend(img, rng))
 

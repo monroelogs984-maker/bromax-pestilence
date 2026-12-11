@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "When the Pestilence reaches its last phase, at nightfall, $(4)the Pale Rider$() comes. Its bell fills all who hear it with Dread; its arrows carry the Rot; it rides down those who stand close and calls up its Heralds as it weakens.$(br2)Bring the full garb. Bring Theriac. Bring friends.$(br2)Kill it, and the Pestilence breaks entirely."
+      "text": "When the Pestilence reaches its last phase, at nightfall, $(4)the Pale Rider$() comes. It raises its bell before it tolls Dread; it draws back before it looses three Rot arrows at once; its horse rears before it rides you down; and below half health it lifts both arms to call miasma down around you. It calls up its Heralds as it weakens.$(br2)Bring the full garb. Bring Theriac. Bring friends.$(br2)Kill it, and the Pestilence breaks entirely."
     },
     {
       "type": "patchouli:entity",

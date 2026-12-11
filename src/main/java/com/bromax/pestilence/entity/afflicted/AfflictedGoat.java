@@ -77,4 +77,9 @@ public class AfflictedGoat extends AfflictedMob {
     @Override protected SoundEvent hurt() { return SoundEvents.GOAT_SCREAMING_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.GOAT_SCREAMING_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.GOAT_STEP; }
+
+    @Override
+    public boolean pauseChase() {
+        return super.pauseChase() || isLowered();
+    }
 }

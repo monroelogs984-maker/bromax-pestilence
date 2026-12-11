@@ -221,3 +221,12 @@ unlit Votive Shrine as a tallow votive); Lazaretto Nurse (lit herb brazier + 2 b
 vinegar bandage +3); Hallowed Knight (Hallowed Votive lit at night, once per night per player, 40 HP/7 dmg/10 armour,
 hunts Heralds and Knells, follows the caller, leaves at dawn). Allies never catch the plague (`Plague.canCatch`).
 Spawns use open floor near the target height (works indoors). Models: tools/ally_assets.py.
+
+## Smarter AI and the freshness pass (2026-12-10)
+
+- **PackChaseGoal** (entity/ai): replaces MeleeAttackGoal for the Afflicted, Heralds, Forms and plague rats. Pack members take flank slots around a shared target, go around a raised shield, and zig-zag at someone holding a drawn bow. Mobs implementing `PackChaseGoal.Pause` hold the chase during their own tells (fox retreat, goat charge, llama spit, rat dart, Shade inhale, Mouldhusk/Gnawing Mass swell).
+- **Moves** (entity/ai/Move + AfflictedMob): telegraphed specials with a wind-up (stop, face, dust puffs, cue sound, `action.<name>` animation from tools/move_anims.py), then the strike. A player hit for 25%+ max HP during a wind-up staggers it (half cooldown). The three bosses' old `tickCount %` timer attacks are now Moves too: Rat King squeal/ram; Pale Rider toll/volley/ride_down/miasma_rain; Gravewarden raise/leap (slams on landing)/stomp/miasma_ring.
+- Rats bite and dart back; Blackened sometimes sidesteps a swing; Gnawing Mass swells, then engulfs.
+- Tone pass: old beasts' sores became mould spots and their ribs became mange (tools/vanilla_afflicted.py). The Flagellant is robed and no longer whips itself. The Rat King is a heaped knot with leather tails and a crowned king on top.
+- Treatise: tells added for the old mobs; pages added for the 0.11 mobs and the Death-Knell; the Gravewarden has a "Its Tells" page.
+- Tests: everyMoveHasItsWindupAnimation, cowTelegraphsThenTramples, heavyBlowStaggersAWindup (56 total).

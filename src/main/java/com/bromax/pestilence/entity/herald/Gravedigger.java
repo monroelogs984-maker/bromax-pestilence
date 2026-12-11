@@ -33,4 +33,20 @@ public class Gravedigger extends HeraldMob {
                     corpse.getX(), corpse.getY() + 0.3, corpse.getZ(), 8, 0.3, 0.1, 0.3, 0.1);
         }));
     }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("fling", 14, 160, 3, 9, net.minecraft.sounds.SoundEvents.ROOTED_DIRT_BREAK, (l, t) -> {
+                    var from = getEyePosition();
+                    var to = t.getEyePosition();
+                    for (int i = 0; i <= 10; i++) {
+                        var p = from.lerp(to, i / 10.0);
+                        l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState()), p.x, p.y, p.z, 4, 0.15, 0.15, 0.15, 0.05);
+                    }
+                    if (hasLineOfSight(t) && t.hurt(damageSources().mobAttack(this), 2f)) t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 40, 0));
+                }));
+    }
 }

@@ -64,7 +64,7 @@ import java.util.Map;
  * phase and announced), hardens against whatever keeps hurting it (fire and smoke strip that), and
  * calls on the nearest nest when it is badly hurt or killed.
  */
-public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
+public abstract class FormMob extends Monster implements GeoEntity, PhaseGated, com.bromax.pestilence.entity.ai.PackChaseGoal.Pause {
     public static final int LESSER = 1, GREATER = 2, PESTILENT = 3;
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(FormMob.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CHURN = SynchedEntityData.defineId(FormMob.class, EntityDataSerializers.INT);
@@ -107,7 +107,7 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true));
+        goalSelector.addGoal(2, new com.bromax.pestilence.entity.ai.PackChaseGoal(this, 1.1));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -524,5 +524,11 @@ public abstract class FormMob extends Monster implements GeoEntity, PhaseGated {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
+    }
+
+    /** True while the Form is busy with its own tell (inhaling, swelling): the chase holds off. */
+    @Override
+    public boolean pauseChase() {
+        return false;
     }
 }

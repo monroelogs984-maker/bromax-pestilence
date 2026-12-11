@@ -55,4 +55,9 @@ public class AfflictedFox extends AfflictedMob {
     @Override protected SoundEvent hurt() { return SoundEvents.FOX_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.FOX_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.FOX_SNIFF; }
+
+    @Override
+    public boolean pauseChase() {
+        return super.pauseChase() || fleeing > 0;
+    }
 }

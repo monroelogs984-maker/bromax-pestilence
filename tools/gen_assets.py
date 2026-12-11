@@ -1190,7 +1190,8 @@ def heralds():
         cube('skull', [-1.5, 35, -1.5], [3, 3, 3], '#4a3c2c'),
         cube('left_arm', [5.5, 5, -0.5], [1, 6, 1], '#5a3d22', rim=False),                           # the whip
         cube('left_arm', [6, 1, -0.5], [1, 4, 1], '#3a2a1a', rim=False),
-    ], torso='#b08870', sleeves='#b08870', belt='#8a7a5a', seed=503)
+        cube('torso', [-0.5, 4, -2.6], [1, 7, 1], '#8a7a5a', rim=False),                            # rope belt's hanging end
+    ], belt='#8a7a5a', seed=503)   # robed in sackcloth (was bare and welted; tone rule: no wounds)
     herald('censer_monk', '#4a5040', '#3e4436', [
         cube('skull', [-4, 24, -4], [8, 8, 8], '#3e4436', inflate=0.45, decor={'north': hooded_face('#3e4436', eye=None)}),
         cube('left_arm', [5.5, 5, -0.5], [1, 5, 1], '#6e6e6e', rim=False),                           # chain
@@ -1482,38 +1483,46 @@ def system5_icons():
 # ---------------------------------------------------------------------------------------------
 
 def rat_king():
-    # eight big rats on the spokes of a knot of tails, alternately facing along x and z
-    spokes = [(0, -9, 'z-'), (0, 9, 'z+'), (-9, 0, 'x-'), (9, 0, 'x+'), (-7, -7, 'z-'), (7, 7, 'z+'), (-7, 7, 'x-'), (7, -7, 'x+')]
+    # A heaped knot (remastered 2026-12-10, it used to lie flat): five rats in a ring at the bottom, three
+    # climbing the tangle above them, and the king itself on top in a crown of bone. Tails are dark leather,
+    # not flesh (tone rule).
+    low = [(0, -8, 'z-'), (8, -2, 'x+'), (5, 7, 'z+'), (-5, 7, 'z+'), (-8, -2, 'x-')]
+    high = [(0, -4, 'z-', 5), (4, 3, 'x+', 5), (-4, 3, 'x-', 5)]
     bones = [{'name': 'root', 'pivot': [0, 0, 0]}, {'name': 'knot', 'parent': 'root', 'pivot': [0, 3, 0]},
-             {'name': 'head', 'parent': 'root', 'pivot': [0, 8, 0]}, {'name': 'skull', 'parent': 'head', 'pivot': [0, 8, 0]}]
+             {'name': 'head', 'parent': 'root', 'pivot': [0, 10, 0]}, {'name': 'skull', 'parent': 'head', 'pivot': [0, 10, 0]}]
     def face(put, w, h):
         for y in range(h):
             for x in range(w):
                 put(x, y, '#4a3e36')
         put(0, 0, 'eye'); put(w - 1, 0, 'eye')
-    cubes = [cube('knot', [-3, 0, -3], [6, 5, 6], '#b07a75', noise=12),           # the tangle of tails
-             cube('knot', [-4, 1, -2], [8, 2, 4], '#c48b86', noise=12),
-             cube('knot', [-2, 1, -4], [4, 3, 8], '#9c6763', noise=12),
-             cube('skull', [-3, 5, -3], [6, 1, 6], 'bone'),                       # crown of bone
-             cube('skull', [-3, 6, -3], [1, 3, 1], 'bone', rim=False), cube('skull', [2, 6, -3], [1, 3, 1], 'bone', rim=False),
-             cube('skull', [-3, 6, 2], [1, 3, 1], 'bone', rim=False), cube('skull', [2, 6, 2], [1, 3, 1], 'bone', rim=False),
-             cube('skull', [-0.5, 6, -3.5], [1, 4, 1], 'bone', rim=False)]
-    for i, (x, z, d) in enumerate(spokes):
+    tail, tail2 = '#6a524a', '#54423a'
+    cubes = [cube('knot', [-5, 0, -5], [10, 4, 10], tail, noise=12),                    # the tangle of tails, heaped
+             cube('knot', [-4, 4, -4], [8, 3, 8], tail2, noise=12),
+             cube('knot', [-6, 1, -2], [12, 2, 4], tail2, noise=12), cube('knot', [-2, 1, -6], [4, 2, 12], tail, noise=12),
+             # the king: a big rat sitting up on top
+             cube('skull', [-3, 7, -3], [6, 5, 6], '#3e342e', noise=10, decor={'up': rat_back}),
+             cube('skull', [-2, 9, -6], [4, 3, 3], '#3e342e', decor={'north': face}), cube('skull', [-0.5, 9.5, -7], [1, 1, 1], 'skin', rim=False),
+             cube('skull', [-3, 12, -3], [6, 1, 6], 'bone'),                             # crown of bone
+             cube('skull', [-3, 13, -3], [1, 3, 1], 'bone', rim=False), cube('skull', [2, 13, -3], [1, 3, 1], 'bone', rim=False),
+             cube('skull', [-3, 13, 2], [1, 3, 1], 'bone', rim=False), cube('skull', [2, 13, 2], [1, 3, 1], 'bone', rim=False),
+             cube('skull', [-0.5, 13, -3.5], [1, 4, 1], 'bone', rim=False)]
+    spokes = [(x, z, d, 0) for x, z, d in low] + high
+    for i, (x, z, d, y) in enumerate(spokes):
         b = f'rat{i}'
-        bones.append({'name': b, 'parent': 'root', 'pivot': [x, 2, z]})
+        bones.append({'name': b, 'parent': 'root', 'pivot': [x, 2 + y, z]})
         if d[0] == 'z':
             sgn = -1 if d == 'z-' else 1
-            cubes += [cube(b, [x - 2, 0, z - 3 if sgn < 0 else z - 3], [4, 4, 7], '#4a3e36', noise=12, decor={'up': rat_back}),
-                      cube(b, [x - 1.5, 1, z - 6 if sgn < 0 else z + 4], [3, 3, 3], '#4a3e36', decor={'north' if sgn < 0 else 'south': face}),
-                      cube(b, [x - 0.5, 1, z - 7 if sgn < 0 else z + 7], [1, 1, 1], 'skin', rim=False)]
+            cubes += [cube(b, [x - 2, y, z - 3], [4, 4, 6], '#4a3e36', noise=12, decor={'up': rat_back}),
+                      cube(b, [x - 1.5, y + 1, z - 6 if sgn < 0 else z + 3], [3, 3, 3], '#4a3e36', decor={'north' if sgn < 0 else 'south': face}),
+                      cube(b, [x - 0.5, y + 1, z - 7 if sgn < 0 else z + 6], [1, 1, 1], 'skin', rim=False)]
         else:
             sgn = -1 if d == 'x-' else 1
-            cubes += [cube(b, [x - 3, 0, z - 2], [7, 4, 4], '#4a3e36', noise=12, decor={'up': rat_back}),
-                      cube(b, [x - 6 if sgn < 0 else x + 4, 1, z - 1.5], [3, 3, 3], '#4a3e36', decor={'east' if sgn < 0 else 'west': face}),
-                      cube(b, [x - 7 if sgn < 0 else x + 7, 1, z - 0.5], [1, 1, 1], 'skin', rim=False)]
+            cubes += [cube(b, [x - 3, y, z - 2], [6, 4, 4], '#4a3e36', noise=12, decor={'up': rat_back}),
+                      cube(b, [x - 6 if sgn < 0 else x + 3, y + 1, z - 1.5], [3, 3, 3], '#4a3e36', decor={'east' if sgn < 0 else 'west': face}),
+                      cube(b, [x - 7 if sgn < 0 else x + 6, y + 1, z - 0.5], [1, 1, 1], 'skin', rim=False)]
     build('rat_king', bones, cubes, 801, os.path.join(ASSETS, 'geo', 'entity', 'rat_king.geo.json'),
           os.path.join(ASSETS, 'textures', 'entity', 'rat_king.png'), 'geometry.rat_king', bounds=(3, 1.5, 0.5),
-          mats={'#4a3e36': 'fur', '#b07a75': 'flesh', '#c48b86': 'flesh', '#9c6763': 'flesh', 'bone': 'bone', 'skin': 'flesh'})
+          mats={'#4a3e36': 'fur', '#3e342e': 'fur', tail: 'leather', tail2: 'leather', 'bone': 'bone', 'skin': 'flesh'})
 
 
 def gravewarden():

@@ -30,4 +30,12 @@ public class AfflictedCow extends AfflictedMob {
     @Override protected SoundEvent hurt() { return SoundEvents.COW_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.COW_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.COW_STEP; }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("trample", 20, 160, 3, 10, net.minecraft.sounds.SoundEvents.COW_HURT, (l, t) -> dash(t, 16, 5f, 1.6f)));
+    }
 }

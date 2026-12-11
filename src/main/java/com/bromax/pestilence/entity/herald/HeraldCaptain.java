@@ -58,4 +58,19 @@ public class HeraldCaptain extends HeraldMob {
         }
         level.sendParticles(ParticleTypes.ASH, getX(), getY() + 3.2, getZ(), 12, 0.4, 0.4, 0.4, 0.01);
     }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("rally", 20, 300, 0, 16, net.minecraft.sounds.SoundEvents.EVOKER_PREPARE_ATTACK, (l, t) -> {
+                    for (var kin : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, getBoundingBox().inflate(RADIUS), m -> m != this && com.bromax.pestilence.world.SpawnBudget.isPlagueMob(m))) {
+                        kin.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 120, 0));
+                        kin.setTarget(t);
+                    }
+                    playSound(net.minecraft.sounds.SoundEvents.RAID_HORN.value(), 2f, 0.9f);
+                    ring(l, position(), RADIUS, net.minecraft.core.particles.ParticleTypes.ASH);
+                }));
+    }
 }

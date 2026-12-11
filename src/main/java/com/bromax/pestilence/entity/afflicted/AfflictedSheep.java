@@ -41,4 +41,19 @@ public class AfflictedSheep extends AfflictedMob {
     @Override protected SoundEvent hurt() { return SoundEvents.SHEEP_HURT; }
     @Override protected SoundEvent death() { return SoundEvents.SHEEP_DEATH; }
     @Override protected SoundEvent step() { return SoundEvents.SHEEP_STEP; }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("shake", 16, 320, 0, 5, net.minecraft.sounds.SoundEvents.SHEEP_SHEAR, (l, t) -> {
+                    var fleas = com.bromax.pestilence.ModRegistry.FLEA_CLOUD.get().create(l);
+                    if (fleas != null) {
+                        fleas.moveTo(getX(), getY() + 0.6, getZ(), 0, 0);
+                        l.addFreshEntity(fleas);
+                    }
+                    l.sendParticles(net.minecraft.core.particles.ParticleTypes.WHITE_ASH, getX(), getY() + 0.8, getZ(), 30, 0.6, 0.4, 0.6, 0.02);
+                }).when(t -> getHealth() < getMaxHealth()));
+    }
 }

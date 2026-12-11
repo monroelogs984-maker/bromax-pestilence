@@ -30,4 +30,19 @@ public class Mourner extends HeraldMob {
             p.addEffect(new MobEffectInstance(ModRegistry.DREAD, 60, 0, true, true));
         }
     }
+
+    // ---- special moves (see ai/Move); each has an "action.<name>" wind-up animation ----
+
+    @Override
+    protected java.util.List<com.bromax.pestilence.entity.ai.Move> moves() {
+        return java.util.List.of(
+                com.bromax.pestilence.entity.ai.Move.of("wail", 24, 260, 0, 10, net.minecraft.sounds.SoundEvents.GHAST_HURT, (l, t) -> {
+                    for (var p : l.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, getBoundingBox().inflate(8), p -> !p.isCreative() && !p.isSpectator())) {
+                        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.bromax.pestilence.ModRegistry.DREAD, 120, 0));
+                        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 100, 0));
+                    }
+                    ring(l, position(), 8, net.minecraft.core.particles.ParticleTypes.SOUL);
+                }));
+    }
 }
